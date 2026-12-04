@@ -886,7 +886,8 @@ function news(){
   for (const r of D.reading) items.push({topic:'reading', date:r.date, title:r.title, text:r.summary, href:`#read-${r.id}`, r});
   for (const a of D.activities) items.push({topic:'gallery', date:a.date, title:a.title, text:a.description, href:`#act-${a.id}`, a});
   for (const p of D.parents) items.push({topic:'parents', date:p.date, title:p.title, text:p.summary, href:`#letter-${p.id}`, p});
-  return items.sort(byDateDesc);
+  // 同一天：和閱讀文章搭配的活動（activities.json → reading）排在前面，首頁大圖用活動照片
+  return items.sort((x, y) => byDateDesc(x, y) || (y.a?.reading ? 1 : 0) - (x.a?.reading ? 1 : 0));
 }
 const TOPIC = {baseball:['球場表現','berry'], reading:['閱讀心得','leaf'], gallery:['活動點滴','sun'], parents:['親職文章','plum']};
 function cover(it, size){
