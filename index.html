@@ -362,6 +362,8 @@ a.row:hover{transform:translateY(-3px);border-left-color:var(--berry);box-shadow
 .ext b{display:block;font-weight:700;line-height:1.5;color:var(--head)}
 .ext-go{color:var(--berry)}
 .ext-go .ico{width:20px;height:20px}
+.paper .rel{margin:24px 0 0}
+.act-notes .rel{max-width:760px;margin:0}
 .paper-note{margin:20px 0 4px;padding:12px 16px;border-left:4px solid var(--alert);background:color-mix(in srgb,var(--alert) 6%,transparent);color:var(--alert);font-size:.95rem;line-height:1.8}
 .paper-note p{margin:0 0 .4em}
 .paper-note p:last-child{margin-bottom:0}
@@ -406,6 +408,10 @@ a.row:hover{transform:translateY(-3px);border-left-color:var(--berry);box-shadow
 .gallery{margin-top:40px}
 .stack>.gallery{margin-top:0}
 .act-notes{margin-top:44px}
+.act-text{margin-top:44px}
+.act-text .paper{max-width:760px}
+.act-text .prose{border-top:0;padding-top:0}
+.act-text .lt-sub:first-child{border-top:0;margin-top:0;padding-top:0}
 .vids{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));max-width:760px}
 .vid{margin:0}
 .vid-btn{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:var(--r);overflow:hidden;cursor:pointer;background:#000;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
@@ -685,6 +691,7 @@ const ICON = {
   letter: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.2 7.2L12 13l7.8-5.8"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
   out: '<path d="M14 4h6v6M20 4l-9 9M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
+  go: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
 const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g></svg>`;
 const TONES = {'班級活動':'leaf','節慶活動':'sun','校外教學':'sun','球隊應援':'berry'};
@@ -943,6 +950,10 @@ function vContact(){
 function noteHTML(x, focus){
   return `<figure class="note${focus === x.seat ? ' focus' : ''}" data-seat="${x.seat}"><blockquote>${paras(x.text).map(t => `<p>${rt(tokNames(t))}</p>`).join('')}</blockquote><figcaption>${seatBadge(x.seat)}</figcaption>${x.note ? `<aside class="paper-note refl-note"><p class="paper-note-h">補充說明</p>${paras(x.note).map(t => `<p>${esc(t)}</p>`).join('')}</aside>` : ''}</figure>`;
 }
+// 閱讀文章和活動互相連結：reading.json → activity（活動 id）、activities.json → reading（文章 id），兩邊都選填
+function relLink(href, ico, label, title){
+  return `<a class="ext rel" href="${href}"><span class="ext-ico">${icon(ico)}</span><span><small>${label}</small><b>${title}</b></span><span class="ext-go">${icon('go')}</span></a>`;
+}
 function vReading(id, focus){
   const B = banner('page', '閱讀心得', '聯絡簿上每週的閱讀文章，和老師精選的同學心得。');
   if (!D.reading.length) return B + band('', '<div class="empty"><p>還沒有閱讀文章。</p></div>');
@@ -954,6 +965,7 @@ function vReading(id, focus){
   const src = srcList.length ? `資料來源：${srcList.join('、')}` : [r.source, r.author].filter(Boolean).map(esc).join('・');
   const link = srcList.length ? '' : safeUrl(r.link);
   const qs = r.questions || [], task = r.task;
+  const act = r.activity && D.activities.find(x => x.id === r.activity);
   const article = `${isLatest ? '' : '<a class="back" href="#reading">← 回到最新一篇</a>'}
     <article class="paper">
       <div class="paper-meta"><p class="kicker">${isLatest ? '最新一篇・' : ''}${fmtD(r.date)}（${wd(r.date)}）</p>${r.theme ? `<span class="chip">${esc(r.theme)}</span>` : ''}</div>
@@ -962,6 +974,7 @@ function vReading(id, focus){
       ${r.cover && r.cover.src ? `<figure class="paper-fig"><img src="${esc(r.cover.src)}"${r.cover.thumb ? ` srcset="${esc(r.cover.thumb)} 640w, ${esc(r.cover.src)} 1376w" sizes="(max-width: 720px) 100vw, 760px"` : ''} alt="${esc(r.cover.alt || r.title)}" style="object-position:${esc(r.cover.position || '50% 50%')}"></figure>` : ''}
       <div class="prose">${paras(r.content || r.summary).map(p => `<p>${esc(p)}</p>`).join('')}</div>
       ${r.note ? `<aside class="paper-note"><p class="paper-note-h">補充說明</p>${paras(r.note).map(t => `<p>${esc(t)}</p>`).join('')}</aside>` : ''}
+      ${act ? relLink(`#act-${esc(act.id)}`, 'camera', `搭配的活動・${md(act.date)}・看照片與${esc(act.bodyTitle || '活動紀錄')}`, esc(act.title)) : ''}
       ${qs.length ? `<section class="think"><h3>${esc(r.questionsTitle || '思考題')}</h3>${qs.map(q => `<div class="q"><p class="q-label">${esc(q.label || '')}${q.kind ? `<span class="chip">${esc(q.kind)}</span>` : ''}</p><p>${esc(q.text)}</p></div>`).join('')}</section>` : ''}
       ${task ? `<section class="task"><h3>${esc(task.title || '寫作任務')}</h3>${task.topic ? `<p class="task-label">札記主題</p><p class="topic">『${esc(task.topic)}』</p>` : ''}${task.text ? `<p>${esc(task.text)}</p>` : ''}${task.hint ? `<p class="task-hint">${esc(task.hint)}</p>` : ''}</section>` : ''}
     </article>
@@ -1045,10 +1058,21 @@ function videosHTML(a){
   return `<section class="gallery act-videos"><div class="sec-head"><h3 class="sub-title">活動影片</h3><p>${vs.length} 段・點一下播放</p></div>
     <div class="vids">${vs.map(v => `<figure class="vid"><button class="vid-btn" type="button" data-vsrc="${esc(v.src)}" aria-label="播放影片${v.caption ? '：' + esc(v.caption) : ''}"><img src="${esc(v.poster || '')}" alt="" loading="lazy"><span class="vid-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>${v.duration ? `<span class="vid-dur">${esc(v.duration)}</span>` : ''}</button>${v.caption ? `<figcaption>${esc(v.caption)}</figcaption>` : ''}</figure>`).join('')}</div></section>`;
 }
+// 活動重點整理：activities.json → body（寫法同親職文章）、bodyTitle（區塊標題），選填
+function actTextHTML(a){
+  if (!a.body) return '';
+  return `<section class="act-text"><div class="sec-head"><h3 class="sub-title">${esc(a.bodyTitle || '活動重點')}</h3></div><article class="paper t-plum"><div class="prose letter-body">${letterBody({body:a.body})}</div></article></section>`;
+}
 // 精選心得：activities.json → reflections[{seat, text}]（老師選出的心得與反省）、reflectPrompt（心得題目，選填）
 function actNotesHTML(a, focus){
   const refl = [...(a.reflections || [])].sort((x, y) => x.seat - y.seat);
-  const prompt = a.reflectPrompt ? `<div class="task"><p class="task-label">心得題目</p><p class="topic">『${esc(a.reflectPrompt)}』</p></div>` : '';
+  const rd = a.reading && D.reading.find(x => x.id === a.reading);
+  if (rd && !refl.length){   // 心得和閱讀文章寫在同一篇：只放在文章下面，這裡放連結
+    const n = (rd.reflections || []).length;
+    return `<section class="act-notes"><div class="sec-head"><h3 class="sub-title">精選心得</h3><p>這次的心得和閱讀文章寫在同一篇${n ? `・老師選出 ${n} 篇` : ''}</p></div>
+    ${relLink(`#read-${esc(rd.id)}`, 'book', `同學的心得在閱讀文章裡・${n ? `精選 ${n} 篇` : '心得整理中'}`, esc(rd.title))}</section>`;
+  }
+  const prompt = a.reflectPrompt ?`<div class="task"><p class="task-label">心得題目</p><p class="topic">『${esc(a.reflectPrompt)}』</p></div>` : '';
   return `<section class="act-notes"><div class="sec-head"><h3 class="sub-title">精選心得</h3><p>活動後的反省與紀錄${refl.length ? `・老師選出 ${refl.length} 篇` : ''}</p></div>${prompt}
     ${refl.length ? `<div class="notes two">${refl.map(x => noteHTML(x, focus)).join('')}</div>` : '<div class="empty"><p>老師選出同學寫的心得和反省後，會放在這裡。</p></div>'}</section>`;
 }
@@ -1060,8 +1084,8 @@ function vGallery(id, focus){
   const isLatest = a === D.activities[0];
   const others = D.activities.filter(x => x !== a);
   const folds = groupBy(others, x => x.type).map(([type, list]) => fold(esc(type), `${list.length} 個`, () => `<div class="rows">${list.map(x =>
-    `<a class="row" href="#act-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${esc(x.description)}</span></span><span class="row-side">${[(x.photos || []).length ? `${x.photos.length} 張照片` : '', (x.videos || []).length ? `${x.videos.length} 段影片` : '', (x.reflections || []).length ? `心得 ${x.reflections.length} 篇` : '心得整理中'].filter(Boolean).join('・')}</span></a>`).join('')}</div>`)).join('');
-  return B + band('', (isLatest ? secHead('最新活動') : '<a class="back" href="#gallery">← 回到最新活動</a>') + story({topic:'gallery', date:a.date, title:a.title, href:`#act-${a.id}`, a}, actBody(a)) + photosHTML(a) + videosHTML(a) + actNotesHTML(a, focus))
+    `<a class="row" href="#act-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${esc(x.description)}</span></span><span class="row-side">${[(x.photos || []).length ? `${x.photos.length} 張照片` : '', (x.videos || []).length ? `${x.videos.length} 段影片` : '', (x.reflections || []).length ? `心得 ${x.reflections.length} 篇` : x.reading ? '心得見閱讀文章' : '心得整理中'].filter(Boolean).join('・')}</span></a>`).join('')}</div>`)).join('');
+  return B + band('', (isLatest ? secHead('最新活動') : '<a class="back" href="#gallery">← 回到最新活動</a>') + story({topic:'gallery', date:a.date, title:a.title, href:`#act-${a.id}`, a}, actBody(a)) + photosHTML(a) + videosHTML(a) + actTextHTML(a) + actNotesHTML(a, focus))
     + (others.length ? band('alt', secHead('更多活動', '依活動類型分類，點開就能看到') + `<div class="folds">${folds}</div>`) : '');
 }
 
@@ -1396,7 +1420,7 @@ function buildIndex(){
   }
   for (const p of D.parents) I.push({kind:'親職文章', tone:'plum', date:p.date, title:p.title, sub:p.series, href:`#letter-${p.id}`, text:[p.summary, plain(p.body), p.article?.title].filter(Boolean).join('\n')});
   for (const a of D.activities){
-    I.push({kind:'活動點滴', tone:'sun', date:a.date, title:a.title, sub:a.type, href:`#act-${a.id}`, text:[a.description, ...(a.highlights || []), ...(a.photos || []).map(x => x.caption), ...(a.videos || []).map(x => x.caption), a.reflectPrompt].filter(Boolean).join('\n')});
+    I.push({kind:'活動點滴', tone:'sun', date:a.date, title:a.title, sub:a.type, href:`#act-${a.id}`, text:[a.description, ...(a.highlights || []), ...(a.photos || []).map(x => x.caption), ...(a.videos || []).map(x => x.caption), a.reflectPrompt, plain(a.body)].filter(Boolean).join('\n')});
     for (const x of a.reflections || []) I.push({kind:'精選心得', tone:'leaf', date:a.date, title:`${TK(x.seat)} 的心得`, sub:a.title, href:`#act-${a.id}~${pad2(x.seat)}`, text:tokNames(x.text)});
   }
   for (const g of D.games) I.push({kind:'球場表現', tone:'berry', date:g.date, title:gHead(g), sub:`${g.tournament || g.event || ''}`, href:`#game-${g.id}`,
