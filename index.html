@@ -620,7 +620,70 @@ footer a{color:var(--hero-ink)}
   #lb-next{left:calc(50% + 14px)}
 }
 @media (hover:none){
+  .tcup:hover,.tpic:hover img{transform:none}
   .card:hover,.tile:hover,.player:hover,.ph:hover,.vid-btn:hover,.ext:hover,a.row:hover,.story>a:hover .cover{transform:none}
+}
+/* 學期回顧與學期篩選 */
+.tchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+.tchips .tc-l{font-size:.88rem;color:var(--ink-2);margin-right:2px}
+.tchip{font:inherit;font-weight:700;font-size:.92rem;line-height:1.5;padding:4px 14px;border-radius:999px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;min-height:34px}
+.tchip:hover{border-color:var(--berry)}
+.tchip[aria-pressed="true"]{background:var(--head);border-color:var(--head);color:var(--on-head)}
+.tchips .tc-go{margin-left:auto;font-weight:700;font-size:.92rem;white-space:nowrap}
+.tchips .tc-empty{flex-basis:100%}
+.tterms{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tterms a{font-weight:700;font-size:.92rem;padding:3px 14px;border-radius:4px;background:rgba(255,255,255,.1);color:var(--hero-ink-2);text-decoration:none}
+.tterms a:hover{color:var(--hero-ink)}
+.tterms a[aria-current="page"]{background:var(--hero-ink);color:var(--hero)}
+.banner .num{white-space:nowrap}
+.tstatus{display:inline-block;margin-left:10px;padding:0 10px;font-size:.85rem;font-weight:700;line-height:1.7;background:var(--btn);color:#FFFFFF;transform:var(--slant);vertical-align:.1em}
+.tstatus.done{background:var(--bulb);color:var(--on-sun)}
+.tstats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tstats div{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);display:grid;border-left:4px solid var(--berry)}
+.tstats b{font-family:var(--f-num);font-weight:700;font-size:1.85rem;line-height:1.25;color:var(--head);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tstats span{font-size:.85rem;color:var(--ink-2)}
+.tcups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.tcup{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 18px;border-radius:var(--r);background:var(--hero);color:var(--hero-ink);text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.tcup:hover{transform:translateY(-4px);box-shadow:0 0 0 2px var(--berry),var(--shadow-up)}
+.tcup b{display:block;font-weight:700;line-height:1.4}
+.tcup small{display:block;color:var(--hero-ink-2);font-size:.85rem;margin-top:2px}
+.tcup em{font-style:normal;font-weight:900;font-size:1.4rem;color:var(--bulb);white-space:nowrap}
+.tpics{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:thin}
+.tpic{flex:0 0 clamp(170px,24vw,230px);scroll-snap-align:start;text-decoration:none;color:var(--ink)}
+.tpic img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
+.tpic:hover img{transform:translateY(-4px);box-shadow:0 0 0 2px var(--berry),var(--shadow-up)}
+.tpic small{display:block;font-family:var(--f-num);color:var(--ink-2);font-size:.82rem;margin-top:6px}
+.tpic span{display:block;font-size:.92rem;font-weight:700;line-height:1.4}
+.tmonths{display:grid;gap:22px}
+.tmonth{display:grid;grid-template-columns:5em minmax(0,1fr);gap:14px;align-items:start}
+.tmonth>h3{margin:0;font-family:var(--f-num);font-weight:700;font-size:2rem;line-height:1.1;color:var(--berry)}
+.tmonth>h3 small{display:block;font-family:var(--f-body);font-weight:500;font-size:.82rem;color:var(--ink-2)}
+.tlist{display:grid;gap:6px}
+.trow{display:grid;grid-template-columns:3.4em auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 14px;border-radius:8px;background:var(--card);box-shadow:var(--shadow);text-decoration:none;color:var(--ink);line-height:1.45;transition:box-shadow .18s ease}
+.trow:hover{box-shadow:0 0 0 2px var(--berry),var(--shadow)}
+.trow time{font-family:var(--f-num);color:var(--ink-2);font-size:.92rem;white-space:nowrap}
+.trow .ttag{font-size:.78rem;font-weight:700;padding:1px 8px;color:var(--leaf-ink);background:var(--tone);transform:var(--slant);white-space:nowrap}
+.trow b{font-weight:500}
+.trow .score-chip{font-size:1rem;gap:6px}
+.tflash{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r);background:var(--bulb);color:var(--on-sun);font-weight:900;font-size:1.05rem;text-decoration:none;box-shadow:var(--shadow)}
+.tflash .ico{width:26px;height:26px;flex:none}
+.tflash span{flex:1}
+.tmore{margin:18px 0 0;color:var(--ink-2);font-size:.92rem}
+@media (min-width:1101px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:821px) and (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1100px){.tstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){
+  .tstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tstats b{font-size:1.5rem}
+  .tmonth{grid-template-columns:minmax(0,1fr);gap:8px}
+  .tmonth>h3{font-size:1.6rem}
+  .tmonth>h3 small{display:inline;margin-left:8px}
+  .trow{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:9px 12px}
+  .trow time{grid-column:1;grid-row:1}
+  .trow .ttag{grid-column:2;grid-row:1;justify-self:start}
+  .trow b{grid-column:1/-1;grid-row:2}
+  .trow .score-chip{grid-column:3;grid-row:1}
+  .tchips .tc-go{margin-left:0;flex-basis:100%}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -692,6 +755,7 @@ const ICON = {
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
   out: '<path d="M14 4h6v6M20 4l-9 9M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
   go: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/>',
 };
 const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g></svg>`;
 const TONES = {'班級活動':'leaf','節慶活動':'sun','校外教學':'sun','球隊應援':'berry'};
@@ -711,6 +775,40 @@ function sumPit(lines){ const t = {outs:0,h:0,r:0,er:0,bb:0,so:0,pitches:0}; for
 const tot = a => a.reduce((x, v) => x + (v ?? 0), 0);
 function score(g){ const us = g.lineScore ? tot(g.lineScore.us) : (g.final?.us ?? 0), them = g.lineScore ? tot(g.lineScore.them) : (g.final?.them ?? 0); return {us, them, res: us > them ? 'W' : us < them ? 'L' : 'T'}; }
 const RES = {W:'勝', L:'敗', T:'和'};
+// ---------- 學期 ----------
+// 依日期自動判斷：8 月～隔年 1 月＝上學期，2～7 月＝下學期（8 月暑假的比賽算上學期）。
+// site.json → entryYear（七年級的學年度，預設 115）；terms{"115-1": {start, end, note}}（選填：微調起訖日、期末導師的話）
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; };
+function termOf(date){
+  for (const [k, t] of Object.entries(D.site.terms || {})) if (t && t.start && t.end && date >= t.start && date <= t.end) return k;
+  const y = +date.slice(0, 4), m = +date.slice(5, 7);
+  return m >= 8 ? `${y - 1911}-1` : m === 1 ? `${y - 1912}-1` : `${y - 1912}-2`;
+}
+const termNo = k => String(k).split('-').map(Number);
+const GRADES = '七八九';
+function termLabel(k){ const [ay, s] = termNo(k), g = GRADES[ay - (D.site.entryYear || 115)]; return `${g || ay}${s === 1 ? '上' : '下'}`; }
+function termName(k){ const [ay, s] = termNo(k), g = GRADES[ay - (D.site.entryYear || 115)]; return g ? `${g}年級${s === 1 ? '上' : '下'}學期` : `${ay} 學年度第 ${s} 學期`; }
+const termFull = k => { const [ay, s] = termNo(k); return `${ay} 學年度第 ${s} 學期`; };
+function termSpan(k){
+  const t = (D.site.terms || {})[k] || {}, [ay, s] = termNo(k), y = ay + 1911;
+  return {start: t.start || (s === 1 ? `${y}-08-01` : `${y + 1}-02-01`), end: t.end || (s === 1 ? `${y + 1}-01-31` : `${y + 1}-07-31`)};
+}
+const dateItems = () => [...D.games, ...D.reading, ...D.activities, ...D.parents];
+function allTerms(){
+  const set = new Set(dateItems().map(x => termOf(x.date)));
+  set.add(termOf(todayStr()));
+  return [...set].filter(k => /^\d+-[12]$/.test(k)).sort((a, b) => { const [a1, a2] = termNo(a), [b1, b2] = termNo(b); return a1 - b1 || a2 - b2; });
+}
+// 列表頁的學期篩選（全部｜七上｜七下…），同一個分頁記住選擇
+let TF = 'all';
+try { TF = sessionStorage.getItem('tf') || 'all'; } catch (e) {}
+const curTF = () => TF !== 'all' && allTerms().includes(TF) ? TF : 'all';
+const byTF = list => { const t = curTF(); return t === 'all' ? list : list.filter(x => termOf(x.date) === t); };
+function termChips(unit){
+  const t = curTF(), terms = allTerms();
+  return `<div class="tchips" role="group" aria-label="依學期篩選"><span class="tc-l">學期</span>${['all', ...terms].map(k => `<button type="button" class="tchip" data-tf="${esc(k)}" aria-pressed="${k === t}">${k === 'all' ? '全部' : esc(termLabel(k))}</button>`).join('')}<a class="tc-go" href="#term-${esc(t === 'all' ? termOf(todayStr()) : t)}">看${t === 'all' ? '學期' : esc(termLabel(t))}回顧 →</a></div>`;
+}
+const tfEmpty = unit => `<div class="empty"><p>${esc(termLabel(curTF()))}還沒有${unit}。</p></div>`;
 
 // ---------- automatic game report: written only from the box score, never invents details ----------
 const CN = ['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五'];
@@ -866,8 +964,8 @@ const band = (cls, inner, wrap = '') => `<section class="band ${cls}"><div class
 const secHead = (title, note = '') => `<div class="sec-head"><h2 class="sec-title">${title}</h2>${note ? `<p>${note}</p>` : ''}</div>`;
 
 // collapsible groups render their contents only when opened
-const FOLDS = new Map(); let foldSeq = 0;
-function fold(title, count, render, open = false){
+const FOLDS = new Map(); let foldSeq = 0, FOLD_OPEN = false;   // 選了學期時，列表的分類直接展開
+function fold(title, count, render, open = FOLD_OPEN){
   const id = 'f' + (++foldSeq);
   FOLDS.set(id, render);
   return `<details class="fold" data-fold="${id}"${open ? ' open' : ''}><summary><span class="fold-title">${title}</span>${count != null ? `<span class="fold-count">${count}</span>` : ''}<span class="fold-chev">${icon('chev')}</span></summary><div class="fold-body"></div></details>`;
@@ -931,9 +1029,14 @@ function vHome(){
     ['#gallery','camera','sun','活動點滴','班上一起做過的事', `${D.activities.length} 個活動`],
     ['#parents','letter','plum','親職文章','導師寫給爸爸媽媽的週末信', `${D.parents.length} 篇`],
     ['#baseball','ball','berry','球場表現','比賽報導與球員紀錄', `${D.games.length} 場比賽`],
+    ['#term','cal','sun','學期回顧','每學期的活動、心得與比賽', `${termLabel(termOf(todayStr()))}進行中`],
   ];
+  // 學期結束後兩週內，首頁上方出現「回顧出爐」
+  const now = todayStr(), plus14 = d => { const x = dt(d); x.setDate(x.getDate() + 14); return `${x.getFullYear()}-${pad2(x.getMonth()+1)}-${pad2(x.getDate())}`; };
+  const fresh = allTerms().filter(k => { const e = termSpan(k).end; return now > e && now <= plus14(e) && dateItems().some(x => termOf(x.date) === k); }).pop();
+  const flash = fresh ? band('', `<a class="tflash" href="#term-${esc(fresh)}">${icon('cal')}<span>${esc(termName(fresh))}回顧出爐了！一起看看這學期的活動、心得和比賽</span>${icon('go')}</a>`) : '';
   return banner('home', s.paperName ? `<span class="b-class">${esc(s.classTag || '')}</span>${esc(s.paperName)}` : esc(s.className), esc(s.subtitle || ''), s.motto ? `<span class="motto">${mottoHTML(s.motto)}</span>` : '')
-    + band('', secHead('最新消息', '新的內容會放在最上面') + latest + (rest.length ? `<div class="cards">${rest.slice(0, 3).map(card).join('')}</div>` : ''))
+    + flash + band('', secHead('最新消息', '新的內容會放在最上面') + latest + (rest.length ? `<div class="cards">${rest.slice(0, 3).map(card).join('')}</div>` : ''))
     + (s.teacherNote ? band('warm', `<div class="note-mark">${icon('pen')}</div><div class="teacher">${secHead('導師的話')}${paras(s.teacherNote).map(p => `<p>${esc(p)}</p>`).join('')}<p class="sign">— ${esc(s.teacherSign || '導師')}</p></div>`, 'note-wrap') : '')
     + band('', secHead('班刊目錄') + `<div class="tiles">${tiles.map(([h, ic, tone, t, d, c]) => `<a class="tile t-${tone}" href="${h}"><span class="tile-ico">${icon(ic)}</span><b>${t}</b><span>${d}</span><small>${c}</small></a>`).join('')}</div>`);
 }
@@ -982,11 +1085,11 @@ function vReading(id, focus){
     <section class="picks"><div class="picks-head"><h3>精選心得</h3>${refl.length ? `<span class="muted">老師選出 ${refl.length} 篇</span>` : ''}</div>
       ${refl.length ? `<div class="notes">${refl.map(x => noteHTML(x, focus)).join('')}</div>` : '<div class="empty"><p>老師選出優秀的心得後，會放在這裡。</p></div>'}
     </section>`;
-  const others = D.reading.filter(x => x !== r);
+  const allOthers = D.reading.filter(x => x !== r), others = byTF(allOthers);
   const folds = groupBy(others, x => x.theme).map(([theme, list]) => fold(esc(theme), `${list.length} 篇`, () => `<div class="rows">${list.map(x =>
     `<a class="row" href="#read-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${esc(x.summary || '')}</span></span><span class="row-side">${(x.reflections || []).length ? `心得 ${x.reflections.length} 篇` : '心得整理中'}</span></a>`).join('')}</div>`)).join('');
   return B + band('', article, 'narrow')
-    + (others.length ? band('alt', secHead('更多文章', '依主題分類，點開主題就能看到文章') + `<div class="folds">${folds}</div>`, 'narrow') : '');
+    + (allOthers.length ? band('alt', secHead('更多文章', '依主題分類，點開主題就能看到文章') + termChips() + (others.length ? `<div class="folds">${folds}</div>` : tfEmpty('其他文章')), 'narrow') : '');
 }
 
 // ---------- 親職文章 ----------
@@ -1029,11 +1132,11 @@ function vParents(id){
       <h2 class="paper-title">${esc(p.title)}</h2>
       <div class="prose letter-body">${letterBody(p)}</div>
     </article>`;
-  const others = D.parents.filter(x => x !== p);
+  const allOthers = D.parents.filter(x => x !== p), others = byTF(allOthers);
   const folds = groupBy(others, x => x.series).map(([s, list]) => fold(esc(s), `${list.length} 篇`, () => `<div class="rows">${list.map(x =>
     `<a class="row" href="#letter-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${esc(x.summary || '')}</span></span><span class="row-side">${x.article ? (x.article.kind === 'video' ? '附影片連結' : '附文章連結') : ''}</span></a>`).join('')}</div>`)).join('');
   return B + band('', art, 'narrow')
-    + (others.length ? band('alt', secHead('更多分享', '依系列分類，點開就能看到每一封信') + `<div class="folds">${folds}</div>`, 'narrow') : '');
+    + (allOthers.length ? band('alt', secHead('更多分享', '依系列分類，點開就能看到每一封信') + termChips() + (others.length ? `<div class="folds">${folds}</div>` : tfEmpty('其他分享')), 'narrow') : '');
 }
 
 // ---------- 活動點滴 ----------
@@ -1083,11 +1186,11 @@ function vGallery(id, focus){
   const a = id ? D.activities.find(x => x.id === id) : D.activities[0];
   if (!a) return B + band('', '<a class="back" href="#gallery">← 回到最新活動</a><div class="empty"><p>找不到這個活動。</p></div>');
   const isLatest = a === D.activities[0];
-  const others = D.activities.filter(x => x !== a);
+  const allOthers = D.activities.filter(x => x !== a), others = byTF(allOthers);
   const folds = groupBy(others, x => x.type).map(([type, list]) => fold(esc(type), `${list.length} 個`, () => `<div class="rows">${list.map(x =>
     `<a class="row" href="#act-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${rt(tokNames(x.description))}</span></span><span class="row-side">${[(x.photos || []).length ? `${x.photos.length} 張照片` : '', (x.videos || []).length ? `${x.videos.length} 段影片` : '', (x.reflections || []).length ? `心得 ${x.reflections.length} 篇` : x.reading ? '心得見閱讀文章' : '心得整理中'].filter(Boolean).join('・')}</span></a>`).join('')}</div>`)).join('');
   return B + band('', (isLatest ? secHead('最新活動') : '<a class="back" href="#gallery">← 回到最新活動</a>') + story({topic:'gallery', date:a.date, title:a.title, href:`#act-${a.id}`, a}, actBody(a)) + photosHTML(a) + videosHTML(a) + actTextHTML(a) + actNotesHTML(a, focus))
-    + (others.length ? band('alt', secHead('更多活動', '依活動類型分類，點開就能看到') + `<div class="folds">${folds}</div>`) : '');
+    + (allOthers.length ? band('alt', secHead('更多活動', '依活動類型分類，點開就能看到') + termChips() + (others.length ? `<div class="folds">${folds}</div>` : tfEmpty('其他活動'))) : '');
 }
 
 // ---------- 球場表現 ----------
@@ -1151,7 +1254,7 @@ function vBaseball(){
     + band('', secHead('最新戰報') + story({topic:'baseball', date:g.date, title:gHead(g), href:`#game-${g.id}`, g}, gameBody(g))
       + `<div class="record"><div><b>${rec.W} 勝 ${rec.L} 敗${rec.T ? ` ${rec.T} 和` : ''}</b><span>目前戰績</span></div><div><b>${rf}</b><span>全隊得分</span></div><div><b>${D.games.length}</b><span>比賽場數</span></div></div>${tp ? `<p class="muted" style="margin:14px 0 0;font-size:.92rem">比賽照片和最新消息，也可以到<a href="${esc(tp)}" target="_blank" rel="noopener">${esc(s.teamPage.label || '球隊粉絲專頁')}</a>看看。</p>` : ''}`)
     + band('alt', secHead('球員介紹', D.baseball.lock ? '點座號看個人紀錄（需要輸入密碼）' : '點座號看個人紀錄') + bulk + `<div class="roster">${roster}</div>`)
-    + band('', secHead('比賽紀錄', '依盃賽分類，點開看每一場') + `<div class="folds">${groupBy(D.games, x => x.tournament || '其他比賽').map(([name, list]) => { const r = {W:0, L:0, T:0}; list.forEach(x => r[score(x).res]++); const meta = (D.baseball.tournaments || []).find(t => t.name === name); return fold(esc(name), `${list.length} 場・${r.W} 勝 ${r.L} 敗${r.T ? ` ${r.T} 和` : ''}${meta?.result ? '・' + esc(meta.result) : ''}`, () => gameRows(list)); }).join('')}${D.games.some(x => (x.batting || []).length) ? fold('數據排行榜', null, leadersHTML) : ''}${fold('棒球小辭典', null, GLOSS)}</div>`);
+    + band('', secHead('比賽紀錄', '依盃賽分類，點開看每一場') + termChips() + (byTF(D.games).length ? '' : tfEmpty('比賽')) + `<div class="folds">${groupBy(byTF(D.games), x => x.tournament || '其他比賽').map(([name, list]) => { const r = {W:0, L:0, T:0}; list.forEach(x => r[score(x).res]++); const meta = (D.baseball.tournaments || []).find(t => t.name === name); return fold(esc(name), `${list.length} 場・${r.W} 勝 ${r.L} 敗${r.T ? ` ${r.T} 和` : ''}${meta?.result ? '・' + esc(meta.result) : ''}`, () => gameRows(list)); }).join('')}${D.games.some(x => (x.batting || []).length) ? fold('數據排行榜', null, leadersHTML, false) : ''}${fold('棒球小辭典', null, GLOSS, false)}</div>`);
 }
 
 function boardHTML(g){
@@ -1388,13 +1491,13 @@ function vPlayer(seat){
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${cells(blog)}</div></div></div>
       <h3 class="pl-sub">最近三場</h3>${recentTable}
       ${blog.length ? `<h3 class="pl-sub">打擊率走勢</h3>${avgChart(blog)}` : ''}
-      ${blog.length ? `<div class="folds" style="margin-top:18px">${fold('每場打擊紀錄', `${blog.length} 場`, () => batTable(blog, gl, '比賽'))}</div>` : ''}
+      ${blog.length ? `<div class="folds" style="margin-top:18px">${fold('每場打擊紀錄', `${blog.length} 場`, () => batTable(blog, gl, '比賽'), false)}</div>` : ''}
     </section>
     <section id="pl-pitch" class="pl-sec pl-pitch">${secHead('投手數據', plog.length ? '' : '還沒有投球紀錄，先用「—」表示')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${pCells(plog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${pCells(plog)}</div></div></div>
       <h3 class="pl-sub">最近三場</h3>${pRecentTable}
-      ${plog.length ? `<div class="folds" style="margin-top:18px">${fold('每場投球紀錄', `${plog.length} 場`, () => pitTable(plog, gl, '比賽'))}</div>` : ''}
+      ${plog.length ? `<div class="folds" style="margin-top:18px">${fold('每場投球紀錄', `${plog.length} 場`, () => pitTable(plog, gl, '比賽'), false)}</div>` : ''}
       <p class="pl-foot">防禦率以每場 ${D.site.inningsPerGame} 局計算；WHIP＝（被安打＋四壞）÷ 局數，代表平均每局讓幾位打者上壘。</p>
     </section>`;
   const teamSec = trophies ? `<section id="pl-team" class="pl-sec">${secHead('球隊戰績', '和球隊一起打下的成績')}<ul class="pl-trophies">${trophies}</ul></section>` : '';
@@ -1411,6 +1514,43 @@ function vPlayer(seat){
 
 // ---------- 搜尋 ----------
 let INDEX = null;
+// ---------- 學期回顧 ----------
+// 不另外存資料：每次打開都從活動、閱讀、比賽、親職文章的日期即時整理
+const TSHORT = {baseball:'比賽', reading:'閱讀', gallery:'活動', parents:'親職'};
+function vTerm(k){
+  const terms = allTerms();
+  if (!terms.includes(k)) k = termOf(todayStr());
+  const {start, end} = termSpan(k), done = todayStr() > end;
+  const inT = x => termOf(x.date) === k;
+  const acts = D.activities.filter(inT), reads = D.reading.filter(inT), games = D.games.filter(inT), lets = D.parents.filter(inT);
+  const nRefl = [...reads, ...acts].reduce((n, x) => n + (x.reflections || []).length, 0);
+  const nPh = [...acts, ...games].reduce((n, x) => n + (x.photos || []).length, 0);
+  const rec = {W:0, L:0, T:0}; games.forEach(g => rec[score(g).res]++);
+  const ym = d => `${d.slice(0, 4)}.${d.slice(5, 7)}`;
+  const tabs = terms.length > 1 ? `<nav class="tterms" aria-label="選擇學期">${terms.map(t => `<a href="#term-${esc(t)}"${t === k ? ' aria-current="page"' : ''}>${esc(termLabel(t))}</a>`).join('')}</nav>` : '';
+  const B = banner('page', `${esc(termName(k))}回顧`, `${esc(termFull(k))}・<span class="num">${ym(start)} – ${ym(end)}</span><span class="tstatus${done ? ' done' : ''}">${done ? '完整回顧' : '進行中'}</span>`, tabs);
+  const items = news().filter(it => inT(it)).sort((a, b) => a.date.localeCompare(b.date) || (a.g?.seq || 0) - (b.g?.seq || 0));
+  if (!items.length) return B + band('', '<div class="empty"><p>這個學期還沒有任何內容。新的活動、心得和比賽，會自動整理到這裡。</p></div>');
+  const stats = [[acts.length, '個活動'], [reads.length, '篇閱讀文章'], [nRefl, '篇精選心得'], [games.length ? `${rec.W}勝${rec.L}敗${rec.T ? rec.T + '和' : ''}` : '—', `${games.length} 場比賽`], [lets.length, '篇親職文章'], [nPh, '張照片']];
+  const note = ((D.site.terms || {})[k] || {}).note;
+  const cups = groupBy([...games].reverse(), x => x.tournament || '其他比賽').map(([name, list]) => {
+    const r = {W:0, L:0, T:0}; list.forEach(x => r[score(x).res]++);
+    const meta = (D.baseball.tournaments || []).find(t => t.name === name), last = list[list.length - 1];
+    const span = list[0].date === last.date ? md(last.date) : `${md(list[0].date)}–${md(last.date)}`;
+    return `<a class="tcup" href="#game-${esc(last.id)}"><span><b>${esc(name)}</b><small>${span}・${list.length} 場・${r.W} 勝 ${r.L} 敗${r.T ? ` ${r.T} 和` : ''}</small></span>${meta?.result ? `<em>${esc(meta.result)}</em>` : ''}</a>`;
+  }).join('');
+  const pics = [...acts].reverse().filter(a => a.cover && a.cover.src).map(a => `<a class="tpic" href="#act-${esc(a.id)}"><img src="${esc(a.cover.thumb || a.cover.src)}" alt="${esc(a.cover.alt || a.title)}" loading="lazy" style="object-position:${esc(a.cover.position || '50% 50%')}"><small>${md(a.date)}</small><span>${esc(a.title)}</span></a>`).join('');
+  const months = groupBy(items, x => x.date.slice(0, 7)).map(([m, list]) => `<section class="tmonth"><h3>${+m.slice(5)}<small>月・${list.length} 筆</small></h3><div class="tlist">${list.map(it => {
+    const [, tone] = TOPIC[it.topic], sc = it.g ? score(it.g) : null;
+    return `<a class="trow" href="${it.href}"><time>${md(it.date)}</time><span class="ttag t-${tone}">${TSHORT[it.topic]}</span><b>${rt(it.title)}</b>${sc ? `<span class="score-chip"><span class="res ${sc.res}">${RES[sc.res]}</span>${sc.us}:${sc.them}</span>` : '<span></span>'}</a>`; }).join('')}</div></section>`).join('');
+  return B
+    + band('', `<div class="tstats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>`)
+    + (note ? band('warm', `<div class="note-mark">${icon('pen')}</div><div class="teacher">${secHead('導師的話')}${paras(note).map(p => `<p>${esc(p)}</p>`).join('')}<p class="sign">— ${esc(D.site.teacherSign || '導師')}</p></div>`, 'note-wrap') : '')
+    + (cups ? band('', secHead('球隊戰績', '這學期參加的比賽，點了看戰報') + `<div class="tcups">${cups}</div>`) : '')
+    + (pics ? band('', secHead('這學期的畫面', `${acts.length} 個活動・點照片看活動`) + `<div class="tpics">${pics}</div>`) : '')
+    + band('alt', secHead('一個月一個月看', '活動、閱讀、比賽和親職文章，依日期排在一起') + `<div class="tmonths">${months}</div>` + (done ? '' : '<p class="tmore">學期還在進行中，新的活動、心得和比賽會自動加進這一頁。</p>'));
+}
+
 function buildIndex(){
   const I = [];
   const plain = s => String(s || '').replace(/^(\* |> |## )/gm, '').replace(/\[文章\]/g, '');
@@ -1452,7 +1592,7 @@ function searchHits(q){
   const terms = q.split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
   return INDEX.map(it => {
-    const T = it.title.toLowerCase(), X = `${it.sub || ''}\n${it.text}`.toLowerCase();
+    const T = it.title.toLowerCase(), X = `${it.sub || ''}\n${it.date ? termLabel(termOf(it.date)) : ''}\n${it.text}`.toLowerCase();
     let score = 0;
     for (const w of terms.map(w => w.toLowerCase())){
       const inT = T.includes(w), inX = X.includes(w);
@@ -1470,7 +1610,7 @@ function resultsHTML(q){
   if (!hits.length) return `<div class="empty"><p>找不到「${esc(q)}」相關的內容，換個關鍵字試試：</p><div class="sugg">${SUGG.map(w => `<a class="chip" href="#search=${encodeURIComponent(w)}">${esc(w)}</a>`).join('')}</div></div>`;
   const groups = KINDS.map(k => [k, hits.filter(x => x.kind === k)]).filter(([, l]) => l.length);
   return `<p class="res-count">「${esc(q)}」共找到 ${hits.length} 筆</p>` + groups.map(([k, list]) => `<h3 class="res-h t-${list[0].tone}">${k}<small>${list.length} 筆</small></h3><div class="rows">${list.map(x =>
-    `<a class="row" href="${x.href}"><span class="row-main"><small>${x.date ? fmtD(x.date) : ''}${x.sub ? (x.date ? '・' : '') + esc(x.sub) : ''}</small><b>${tk(hl(x.title, terms))}</b><span class="clamp">${snippet(x.text, terms)}</span></span></a>`).join('')}</div>`).join('');
+    `<a class="row" href="${x.href}"><span class="row-main"><small>${x.date ? fmtD(x.date) + '・' + esc(termLabel(termOf(x.date))) : ''}${x.sub ? (x.date ? '・' : '') + esc(x.sub) : ''}</small><b>${tk(hl(x.title, terms))}</b><span class="clamp">${snippet(x.text, terms)}</span></span></a>`).join('')}</div>`).join('');
 }
 function vSearch(q){
   return banner('page', '搜尋', '找文章、心得、親職文章、活動和比賽。')
@@ -1482,6 +1622,12 @@ function goSearch(q){
   if (location.hash.slice(1) === h) route(); else location.hash = h;
 }
 $('#view').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b){ document.getElementById(b.dataset.jump)?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } });
+$('#view').addEventListener('click', e => {
+  const b = e.target.closest('[data-tf]'); if (!b) return;
+  TF = b.dataset.tf; try { sessionStorage.setItem('tf', TF); } catch (err) {}
+  const y = window.scrollY; route(); window.scrollTo(0, y);
+  document.querySelector(`#view [data-tf="${CSS.escape(TF)}"]`)?.focus();
+});
 $('#search-form').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value; if (q.trim()) { goSearch(q); $('#q').blur(); } });
 let searchTimer = null;
 $('#view').addEventListener('input', e => {
@@ -1519,6 +1665,7 @@ const VIEWS = {home: vHome, contact: vContact, reading: () => vReading(), galler
 let lastHash = null;
 function route(){
   FOLDS.clear();
+  FOLD_OPEN = curTF() !== 'all';
   const h = location.hash.slice(1) || 'home';
   let html, tab;
   if (h.startsWith('game-')){ html = vGame(h.slice(5)); tab = 'baseball'; }
@@ -1526,6 +1673,7 @@ function route(){
   else if (h.startsWith('act-')){ const [aid, fs] = h.slice(4).split('~'); html = vGallery(aid, fs ? +fs : null); tab = 'gallery'; }
   else if (h.startsWith('letter-')){ html = vParents(h.slice(7)); tab = 'parents'; }
   else if (h.startsWith('search=')){ let q = ''; try { q = decodeURIComponent(h.slice(7)); } catch (e) { q = h.slice(7); } html = vSearch(q); tab = 'search'; $('#q').value = q; }
+  else if (h === 'term' || h.startsWith('term-')){ html = vTerm(h.slice(5)); tab = 'term'; }
   else if (/^s-\d+$/.test(h)){ html = vPlayer(parseInt(h.slice(2), 10)); tab = 'baseball'; }
   else { tab = VIEWS[h] ? h : 'home'; html = VIEWS[tab](); }
   $('#view').innerHTML = html;
