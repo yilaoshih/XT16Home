@@ -884,7 +884,7 @@ function news(){
   const items = [];
   for (const g of D.games) items.push({topic:'baseball', date:g.date, title:gHead(g), text:gReport(g).paras[0], href:`#game-${g.id}`, g});
   for (const r of D.reading) items.push({topic:'reading', date:r.date, title:r.title, text:r.summary, href:`#read-${r.id}`, r});
-  for (const a of D.activities) items.push({topic:'gallery', date:a.date, title:a.title, text:a.description, href:`#act-${a.id}`, a});
+  for (const a of D.activities) items.push({topic:'gallery', date:a.date, title:a.title, text:tokNames(a.description), href:`#act-${a.id}`, a});
   for (const p of D.parents) items.push({topic:'parents', date:p.date, title:p.title, text:p.summary, href:`#letter-${p.id}`, p});
   // 同一天：和閱讀文章搭配的活動（activities.json → reading）排在前面，首頁大圖用活動照片
   return items.sort((x, y) => byDateDesc(x, y) || (y.a?.reading ? 1 : 0) - (x.a?.reading ? 1 : 0));
@@ -1044,7 +1044,7 @@ function albumHTML(a){
   return D.site.albumNote ? `<p class="album-note">${icon('camera')}<span>${esc(D.site.albumNote)}</span></p>` : '';
 }
 function actBody(a){
-  return `<p>${esc(a.description)}</p>${(a.highlights || []).length ? `<ul>${a.highlights.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${albumHTML(a)}`;
+  return `<p>${rt(tokNames(a.description))}</p>${(a.highlights || []).length ? `<ul>${a.highlights.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${albumHTML(a)}`;
 }
 function photosHTML(a, title = '活動照片'){
   const ps = a.photos || [];
@@ -1085,7 +1085,7 @@ function vGallery(id, focus){
   const isLatest = a === D.activities[0];
   const others = D.activities.filter(x => x !== a);
   const folds = groupBy(others, x => x.type).map(([type, list]) => fold(esc(type), `${list.length} 個`, () => `<div class="rows">${list.map(x =>
-    `<a class="row" href="#act-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${esc(x.description)}</span></span><span class="row-side">${[(x.photos || []).length ? `${x.photos.length} 張照片` : '', (x.videos || []).length ? `${x.videos.length} 段影片` : '', (x.reflections || []).length ? `心得 ${x.reflections.length} 篇` : x.reading ? '心得見閱讀文章' : '心得整理中'].filter(Boolean).join('・')}</span></a>`).join('')}</div>`)).join('');
+    `<a class="row" href="#act-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${rt(tokNames(x.description))}</span></span><span class="row-side">${[(x.photos || []).length ? `${x.photos.length} 張照片` : '', (x.videos || []).length ? `${x.videos.length} 段影片` : '', (x.reflections || []).length ? `心得 ${x.reflections.length} 篇` : x.reading ? '心得見閱讀文章' : '心得整理中'].filter(Boolean).join('・')}</span></a>`).join('')}</div>`)).join('');
   return B + band('', (isLatest ? secHead('最新活動') : '<a class="back" href="#gallery">← 回到最新活動</a>') + story({topic:'gallery', date:a.date, title:a.title, href:`#act-${a.id}`, a}, actBody(a)) + photosHTML(a) + videosHTML(a) + actTextHTML(a) + actNotesHTML(a, focus))
     + (others.length ? band('alt', secHead('更多活動', '依活動類型分類，點開就能看到') + `<div class="folds">${folds}</div>`) : '');
 }
@@ -1421,7 +1421,7 @@ function buildIndex(){
   }
   for (const p of D.parents) I.push({kind:'親職文章', tone:'plum', date:p.date, title:p.title, sub:p.series, href:`#letter-${p.id}`, text:[p.summary, plain(p.body), p.article?.title].filter(Boolean).join('\n')});
   for (const a of D.activities){
-    I.push({kind:'活動點滴', tone:'sun', date:a.date, title:a.title, sub:a.type, href:`#act-${a.id}`, text:[a.description, ...(a.highlights || []), ...(a.photos || []).map(x => x.caption), ...(a.videos || []).map(x => x.caption), a.reflectPrompt, plain(a.body)].filter(Boolean).join('\n')});
+    I.push({kind:'活動點滴', tone:'sun', date:a.date, title:a.title, sub:a.type, href:`#act-${a.id}`, text:[tokNames(a.description), ...(a.highlights || []), ...(a.photos || []).map(x => x.caption), ...(a.videos || []).map(x => x.caption), a.reflectPrompt, plain(a.body)].filter(Boolean).join('\n')});
     for (const x of a.reflections || []) I.push({kind:'精選心得', tone:'leaf', date:a.date, title:`${TK(x.seat)} 的心得`, sub:a.title, href:`#act-${a.id}~${pad2(x.seat)}`, text:tokNames(x.text)});
   }
   for (const g of D.games) I.push({kind:'球場表現', tone:'berry', date:g.date, title:gHead(g), sub:`${g.tournament || g.event || ''}`, href:`#game-${g.id}`,
