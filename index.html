@@ -154,7 +154,8 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .pl-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--rule)}
 .pl-tabs::-webkit-scrollbar{display:none}
 .pl-tabs button{position:relative;flex:none;font:inherit;font-weight:700;color:var(--ink-2);background:none;border:0;padding:14px 12px 13px;cursor:pointer}
-.pl-tabs button:hover{color:var(--head)}
+.pl-tabs button:hover,.pl-tabs button[aria-pressed="true"]{color:var(--head)}
+.pl-tabs button[aria-pressed="true"]::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:4px;background:var(--btn);transform:skewX(-20deg)}
 .pl-tabs button:hover::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:4px;background:var(--berry);transform:skewX(-20deg)}
 .pl-tabs small{font-family:var(--f-num);font-weight:600;color:var(--berry)}
 .pl-sec{scroll-margin-top:84px}
@@ -1638,7 +1639,7 @@ function vPlayer(seat){
         </div>
       </div>
     </div></header>`;
-  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button><button type="button" data-jump="pl-team">球隊戰績</button><button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button><button type="button" data-jump="pl-notes">精選心得${picks.length ? ` <small>${picks.length}</small>` : ''}</button></nav>`;
+  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button><button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button><button type="button" data-jump="pl-team">球隊戰績</button><button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button><button type="button" data-jump="pl-notes">精選心得${picks.length ? ` <small>${picks.length}</small>` : ''}</button></nav>`;
   const stats = `<section id="pl-stats" class="pl-sec">${secHead('打擊數據', blog.length ? '' : '個人數據還沒登錄，先用「—」表示')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${cells(blog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${cells(blog)}</div></div></div>
@@ -1777,7 +1778,16 @@ function goSearch(q){
   const h = 'search=' + encodeURIComponent(q);
   if (location.hash.slice(1) === h) route(); else location.hash = h;
 }
-$('#view').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b){ document.getElementById(b.dataset.jump)?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } });
+// 球員個人頁的分頁：點了只顯示那一區（不靠捲動，嵌在別的頁面裡、手機上也一定有反應）；「全部」恢復整頁
+$('#view').addEventListener('click', e => {
+  const b = e.target.closest('.pl-tabs [data-jump]'); if (!b) return;
+  const nav = b.closest('.pl-tabs'), want = b.dataset.jump;
+  nav.querySelectorAll('[data-jump]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  const secs = [...document.querySelectorAll('#view .pl-sec')];
+  secs.forEach(sec => { sec.hidden = want !== 'all' && sec.id !== want; });
+  document.querySelectorAll('#view .band').forEach(bd => { const in_ = bd.querySelectorAll('.pl-sec'); if (in_.length) bd.hidden = [...in_].every(x => x.hidden); });
+  if (nav.getBoundingClientRect().top < 0) nav.scrollIntoView({block:'start'});
+});
 $('#view').addEventListener('click', e => {
   const b = e.target.closest('[data-tf]'); if (!b) return;
   TF = b.dataset.tf; try { sessionStorage.setItem('tf', TF); } catch (err) {}
