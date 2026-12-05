@@ -1066,7 +1066,7 @@ function groupBy(list, key){
 // 標語開頭的英文（如「Rising Up!」）用運動字體
 const mottoHTML = m => { const k = String(m).match(/^([A-Za-z][A-Za-z0-9 '!.,&-]*[!.]?)\s+(.+)$/); return k ? `<span class="m-en">${esc(k[1])}</span><span class="m-zh">${esc(k[2])}</span>` : esc(m); };
 // ---------- 壽星、里程碑 ----------
-// 壽星：students.json → bm（生日月份，公開）；哪一天要解鎖球員密碼後才從 players[].secret 解出來
+// 壽星：students.json → bm（生日月份，公開）、alias（綽號，選填；沒有就只顯示座號）；哪一天要解鎖球員密碼後才從 players[].secret 解出來
 // 里程碑：全部由現有資料算出；site.json 選填 schoolStart（入學日）、graduation（畢業日）、milestones[{date, title, href, seat}]（手動加的里程碑）
 const ymd = x => `${x.getFullYear()}-${pad2(x.getMonth()+1)}-${pad2(x.getDate())}`;
 const addDays = (s, n) => { const x = dt(s); x.setDate(x.getDate() + n); return ymd(x); };
@@ -1083,7 +1083,7 @@ function bdayBand(){
   if (!list.length) return '';
   const m = +todayStr().slice(5, 7);
   const title = m === 6 ? '6 月和暑假壽星' : `${m} 月壽星`;
-  const cards = list.map(s => `<div class="bd" data-bseat="${s.seat}">${seatBadge(s.seat)}<span><b>${esc(s.nickname)}</b><small class="bd-day">${+s.bm} 月</small></span><span class="bd-hb">${icon('cake')}今天生日，生日快樂！</span></div>`).join('');
+  const cards = list.map(s => `<div class="bd" data-bseat="${s.seat}">${s.alias ? seatBadge(s.seat) : ''}<span><b>${s.alias ? esc(s.alias) : `${+s.seat} 號`}</b><small class="bd-day">${+s.bm} 月</small></span><span class="bd-hb">${icon('cake')}今天生日，生日快樂！</span></div>`).join('');
   return band('', `<div class="bd-head">${icon('cake')}<h2 class="sec-title">${title}</h2><small>${list.length} 位</small></div><div class="bd-row">${cards}</div><p class="muted bd-note">生日是哪一天，要在<a href="#baseball">球場表現</a>輸入球員密碼後才看得到。</p>`, 'bd-wrap');
 }
 // 解鎖過的球員：把「12 月」換成「12/5」，生日當天卡片亮起來
