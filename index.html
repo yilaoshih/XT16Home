@@ -698,7 +698,8 @@ footer a{color:var(--hero-ink)}
 .bd-head .ico{width:30px;height:30px;color:var(--sun-ink)}
 .bd-head small{color:var(--ink-2);font-size:.92rem}
 .bd-row{display:flex;flex-wrap:wrap;gap:12px}
-.bd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 18px 10px 12px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border-left:4px solid var(--sun);min-width:0}
+.bd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 18px 10px 12px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border-left:4px solid var(--sun);min-width:0;color:var(--ink);text-decoration:none;transition:box-shadow .15s}
+.bd:hover{box-shadow:0 0 0 2px var(--berry),var(--shadow)}
 .bd b{font-weight:900;color:var(--head);margin-right:8px}
 .bd small{font-family:var(--f-num);color:var(--ink-2);font-size:.95rem;white-space:nowrap}
 .bd-hb{display:none;align-items:center;gap:4px;flex-basis:100%;color:var(--sun-ink);font-weight:900;font-size:.92rem}
@@ -1083,7 +1084,7 @@ function bdayBand(){
   if (!list.length) return '';
   const m = +todayStr().slice(5, 7);
   const title = m === 6 ? '6 月和暑假壽星' : `${m} 月壽星`;
-  const cards = list.map(s => `<div class="bd" data-bseat="${s.seat}">${seatBadge(s.seat)}<span>${s.alias ? `<b>${esc(s.alias)}</b>` : ''}<small class="bd-day">${+s.bm} 月</small></span><span class="bd-hb">${icon('cake')}今天生日，生日快樂！</span></div>`).join('');
+  const cards = list.map(s => `<a class="bd" href="#s-${pad2(s.seat)}" aria-label="${+s.seat} 號的個人頁" data-bseat="${s.seat}">${seatBadge(s.seat)}<span>${s.alias ? `<b>${esc(s.alias)}</b>` : ''}<small class="bd-day">${+s.bm} 月</small></span><span class="bd-hb">${icon('cake')}今天生日，生日快樂！</span></a>`).join('');
   return band('', `<div class="bd-head">${icon('cake')}<h2 class="sec-title">${title}</h2><small>${list.length} 位</small></div><div class="bd-row">${cards}</div><p class="muted bd-note">生日是哪一天，要在<a href="#baseball">球場表現</a>輸入球員密碼後才看得到。</p>`, 'bd-wrap');
 }
 // 解鎖過的球員：把「12 月」換成「12/5」，生日當天卡片亮起來
