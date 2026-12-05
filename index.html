@@ -707,7 +707,6 @@ footer a{color:var(--hero-ink)}
 .bd-hb .ico{width:18px;height:18px}
 .bd.today{background:var(--sun-soft);box-shadow:0 0 0 2px var(--sun),var(--shadow-up)}
 .bd.today .bd-hb{display:flex}
-.bd-note{margin:14px 0 0;font-size:.9rem}
 .ms-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
 .ms-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
@@ -1086,20 +1085,19 @@ function bdayBand(){
   const m = +todayStr().slice(5, 7);
   const title = m === 6 ? '6 月和暑假壽星' : `${m} 月壽星`;
   const cards = list.map(s => `<a class="bd" href="#s-${pad2(s.seat)}" aria-label="${+s.seat} 號的個人頁" data-bseat="${s.seat}">${seatBadge(s.seat)}<span>${s.alias ? `<b>${esc(s.alias)}</b>` : ''}<small class="bd-day">${+s.bm} 月</small></span><span class="bd-hb">${icon('cake')}今天生日，生日快樂！</span></a>`).join('');
-  return band('', `<div class="bd-head">${icon('cake')}<h2 class="sec-title">${title}</h2><small>${list.length} 位</small></div><div class="bd-row">${cards}</div><p class="muted bd-note">生日是哪一天，要在<a href="#baseball">球場表現</a>輸入球員密碼後才看得到。</p>`, 'bd-wrap');
+  return band('', `<div class="bd-head">${icon('cake')}<h2 class="sec-title">${title}</h2><small>${list.length} 位</small></div><div class="bd-row">${cards}</div>`, 'bd-wrap');
 }
 // 解鎖過的球員：把「12 月」換成「12/5」，生日當天卡片亮起來
 async function hydrateBirthdays(){
   const cards = [...document.querySelectorAll('#view [data-bseat]')];
   if (!cards.length) return;
-  const t = todayStr(); let all = true;
+  const t = todayStr();
   for (const c of cards){
     const bd = (await openSecret(+c.dataset.bseat))?.birthday, m = /(\d+)\s*月\s*(\d+)/.exec(bd || '');
-    if (!m){ all = false; continue; }
+    if (!m) continue;
     c.querySelector('.bd-day').textContent = `${+m[1]}/${+m[2]}`;
     if (+m[1] === +t.slice(5, 7) && +m[2] === +t.slice(8, 10)) c.classList.add('today');
   }
-  const note = document.querySelector('#view .bd-note'); if (note && all) note.hidden = true;
 }
 
 const MS_STEP = {
