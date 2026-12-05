@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex, nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset=utf8><meta name="robots" content="noindex, nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>新泰16班 本壘報</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="我們班的班刊：聯絡簿、閱讀心得、活動點滴、親職文章與球場表現">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@900&family=Oswald:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@900&family=Oswald:wght@500;600;700&display=swap"></noscript>
 <style>
 /* Layout: a sports-feature class newsletter in the 新泰國中 team kit — fiery red, deep charcoal, white.
    60-30-10: light cool-gray page with white cards (60) / charcoal hero, nav and headlines (30) / red accents with a touch of gold (10).
@@ -26,8 +26,9 @@
   --shadow:0 6px 16px rgba(24,25,28,.08);
   --shadow-up:0 12px 24px rgba(24,25,28,.12);
   --f-head:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --f-num:"Oswald","Noto Sans TC","PingFang TC",sans-serif;
+  /* 只下載 Noto Sans TC 的 900（標題用）；內文用裝置內建的中文字型，省下約一半的字型流量 */
+  --f-body:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Heiti TC",system-ui,sans-serif;
+  --f-num:"Oswald","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
   --r:10px;
   --slant:skewX(-6deg);
 }
@@ -108,6 +109,10 @@ a{color:var(--link)}
 .search input:focus{outline:2px solid var(--btn);outline-offset:1px;background:rgba(255,255,255,.14)}
 .search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--hero-ink-2);pointer-events:none;display:grid}
 .search-ico svg{width:16px;height:16px}
+.skip{position:absolute;left:12px;top:-60px;z-index:60;padding:10px 16px;background:var(--sun);color:var(--on-sun);font-weight:900;border-radius:0 0 8px 8px;text-decoration:none}
+.skip:focus{top:0}
+#view:focus{outline:none}
+.banner h1:focus,.banner h2:focus{outline:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .bigsearch{display:flex;gap:10px;margin-bottom:22px}
 .bigsearch input{flex:1;min-width:0;height:46px;padding:0 16px;border:1px solid var(--rule);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;font-size:1.02rem;-webkit-appearance:none;appearance:none;box-shadow:var(--shadow)}
@@ -131,7 +136,7 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .pl-id{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:end}
 .pl-photo{position:relative;margin:0;width:184px;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;background:#E9ECF1;border:4px solid var(--chalk);box-shadow:0 12px 28px rgba(0,0,0,.35)}
 .pl-photo img{display:block;width:100%;height:100%;object-fit:cover}
-.pl-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:5px 0;text-align:center;font-size:.78rem;color:#4A5160;background:rgba(255,255,255,.78)}
+.pl-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:5px 0;text-align:center;font-size:.8rem;color:#4A5160;background:rgba(255,255,255,.78)}
 .pl-team{margin:0;font-family:var(--f-num);font-weight:500;font-size:.95rem;color:var(--chalk-2);letter-spacing:.08em}
 .pl-name h2{font-family:var(--f-head);font-weight:900;letter-spacing:-.02em;font-size:clamp(2.4rem,7vw,3.6rem);line-height:1.15;margin:2px 0 14px;color:var(--chalk);transform:var(--slant);transform-origin:left bottom}
 .pl-num{font-family:var(--f-num);font-weight:700;color:var(--bulb);font-size:.8em;margin-left:.3em;letter-spacing:0}
@@ -144,7 +149,7 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
   .pl-facts{display:grid;grid-template-columns:repeat(2,max-content);gap:8px 28px}
   .pl-facts div{padding:0;border:0}
 }
-.pl-facts dt{font-size:.78rem;color:var(--chalk-2)}
+.pl-facts dt{font-size:.8rem;color:var(--chalk-2)}
 .pl-facts dd{margin:2px 0 0;font-family:var(--f-num);font-weight:600;font-size:1.15rem;letter-spacing:.02em}
 .pl-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--rule)}
 .pl-tabs::-webkit-scrollbar{display:none}
@@ -157,7 +162,7 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .pl-box{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;border-top:4px solid var(--berry)}
 .pl-box h3{margin:0 0 10px;font-family:var(--f-num);font-size:1rem;font-weight:600;color:var(--head);letter-spacing:.04em}
 .pl-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center}
-.pl-cells span{display:block;font-size:.76rem;color:var(--ink-2)}
+.pl-cells span{display:block;font-size:.8rem;color:var(--ink-2)}
 .pl-cells b{display:block;font-family:var(--f-num);font-weight:600;font-size:1.7rem;line-height:1.35;color:var(--head);font-variant-numeric:tabular-nums}
 .pl-sub{font-size:1.02rem;font-weight:900;color:var(--head);margin:26px 0 10px}
 .pl-none{color:var(--ink-2);font-weight:400;text-align:center!important;padding:18px 10px!important}
@@ -189,7 +194,7 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .lock-row input:focus{outline:2px solid var(--berry);outline-offset:1px}
 .lockbox .lock-err{color:var(--alert);margin-top:10px;font-weight:500}
 .stat .other{color:var(--ink-2)}
-.stat .dec{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--berry);color:#fff;font-size:.72rem;font-weight:700;vertical-align:1px}
+.stat .dec{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--berry);color:#fff;font-size:.8rem;font-weight:700;vertical-align:1px}
 .player{position:relative}
 .player .av{margin-left:auto;flex:none;width:40px;height:52px;border-radius:6px;background:#E9ECF1;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--rule)}
 .player .av{position:relative}
@@ -289,7 +294,7 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .story-meta{font-size:.9rem;color:var(--ink-2)}
 .story ul{margin:0;padding-left:1.2em;color:var(--ink-2)}
 .mvp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.95rem}
-.mvp .badge{font-family:var(--f-num);font-weight:700;font-size:.78rem;letter-spacing:.08em;color:var(--on-sun);padding:1px 10px;--badge-bg:var(--sun)}
+.mvp .badge{font-family:var(--f-num);font-weight:700;font-size:.8rem;letter-spacing:.08em;color:var(--on-sun);padding:1px 10px;--badge-bg:var(--sun)}
 .mvp a{color:var(--head);font-weight:700;text-decoration:none}
 
 /* news cards */
@@ -473,7 +478,7 @@ a:hover .sb,a.sb:hover{background:var(--btn-hover);box-shadow:0 0 0 2px var(--su
 .leaders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .ldr{padding:14px 16px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border-top:4px solid var(--head)}
 .ldr h4{margin:0 0 8px;font-size:.95rem;font-weight:900;color:var(--head);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.ldr h4 small{font-weight:400;color:var(--ink-2);font-size:.75rem}
+.ldr h4 small{font-weight:400;color:var(--ink-2);font-size:.8rem}
 .ldr ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ldr li{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto;gap:8px;align-items:center}
 .ldr li a{color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -550,8 +555,8 @@ footer a{color:var(--hero-ink)}
   .cover.sm{aspect-ratio:auto;border-radius:var(--r) 0 0 var(--r);padding:10px}
   .cover.sm .cv-score{font-size:1.7rem}
   .cover.sm .ico{width:32px;height:32px}
-  .cover.sm .cv-sub{font-size:.78rem}
-  .cover.sm .res{font-size:.75rem}
+  .cover.sm .cv-sub{font-size:.8rem}
+  .cover.sm .res{font-size:.8rem}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
   .leaders{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -565,9 +570,12 @@ footer a{color:var(--hero-ink)}
   .topbar .wrap{gap:0}
   .brand{padding-block:10px 2px}
   .nav{margin-left:0;flex-basis:100%;margin-inline:-6px}
-  .nav{justify-content:space-between}
+  .nav{justify-content:flex-start;gap:2px;scroll-padding-inline:24px;--fl:28px;--fr:28px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+  .nav.at-start{--fl:0px}
+  .nav.at-end{--fr:0px}
+  .nav a{padding-inline:6px}
   .search input{width:clamp(118px,38vw,180px);height:34px}
-  .nav a{padding:8px 4px 10px;font-size:.86rem}
+  .nav a{padding:8px 6px 10px;font-size:.9rem}
   .nav a[aria-current="page"]::after{left:3px;right:3px;height:3px}
   .hero-deco .s1{right:-16px;width:46px}
   .hero-deco .s2{right:38px;width:9px}
@@ -579,7 +587,7 @@ footer a{color:var(--hero-ink)}
   .roster{gap:8px}
   .pl-id{gap:16px;align-items:center}
   .pl-photo{width:112px;border-width:3px;border-radius:8px}
-  .pl-photo figcaption{font-size:.68rem}
+  .pl-photo figcaption{font-size:.8rem;padding:3px 0}
   .pl-name h2{margin-bottom:10px}
   .pl-facts{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 12px}
   .pl-facts div,.pl-facts div:first-child{padding:0;border:0}
@@ -662,7 +670,7 @@ footer a{color:var(--hero-ink)}
 .trow{display:grid;grid-template-columns:3.4em auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 14px;border-radius:8px;background:var(--card);box-shadow:var(--shadow);text-decoration:none;color:var(--ink);line-height:1.45;transition:box-shadow .18s ease}
 .trow:hover{box-shadow:0 0 0 2px var(--berry),var(--shadow)}
 .trow time{font-family:var(--f-num);color:var(--ink-2);font-size:.92rem;white-space:nowrap}
-.trow .ttag{font-size:.78rem;font-weight:700;padding:1px 8px;color:var(--leaf-ink);background:var(--tone);transform:var(--slant);white-space:nowrap}
+.trow .ttag{font-size:.8rem;font-weight:700;padding:1px 8px;color:var(--leaf-ink);background:var(--tone);transform:var(--slant);white-space:nowrap}
 .trow b{font-weight:500}
 .trow .score-chip{font-size:1rem;gap:6px}
 .tflash{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r);background:var(--bulb);color:var(--on-sun);font-weight:900;font-size:1.05rem;text-decoration:none;box-shadow:var(--shadow)}
@@ -689,6 +697,7 @@ footer a{color:var(--hero-ink)}
 </style>
 <!--/head-->
 <div class="samplebar" id="samplebar" hidden><div class="wrap"><b>範例資料</b>　導師的話還是示意，換成你們班的內容後這行會消失。</div></div>
+<a class="skip" href="#view">跳到主要內容</a>
 <div class="topbar"><div class="wrap">
   <a class="brand" href="#home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4h15v8.6L12 20l-7.5-7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span id="brand-name">新泰16班 本壘報</span></a>
   <nav class="nav" aria-label="主選單">
@@ -698,10 +707,11 @@ footer a{color:var(--hero-ink)}
     <a href="#gallery" data-v="gallery">活動點滴</a>
     <a href="#parents" data-v="parents">親職文章</a>
     <a href="#baseball" data-v="baseball">球場表現</a>
+    <a href="#term" data-v="term">學期回顧</a>
   </nav>
   <form class="search" role="search" id="search-form"><label class="sr-only" for="q">搜尋網站內容</label><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></g></svg></span><input id="q" type="search" placeholder="搜尋網站內容" autocomplete="off" enterkeyhint="search"></form>
 </div></div>
-<main id="view"><div class="wrap band"><p class="muted">載入中…</p></div></main>
+<main id="view" tabindex="-1"><div class="wrap band"><p class="muted">載入中…</p></div></main>
 <footer><div class="wrap" id="foot"></div></footer>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="放大照片">
   <span class="lb-count" id="lb-count"></span>
@@ -956,7 +966,7 @@ const HERO_DECO = `<div class="hero-deco" aria-hidden="true"><i class="s3"></i><
 function banner(kind, title, sub, extra = ''){
   const T = kind === 'home' ? 'h1' : 'h2';
   const hp = kind === 'home' ? D.site.heroPhoto : null;
-  const photo = hp && hp.src ? `<picture class="hero-photo" aria-hidden="true">${hp.thumb ? `<source media="(max-width:720px)" srcset="${esc(hp.thumb)}">` : ''}<img src="${esc(hp.src)}" alt=""${hp.position ? ` style="object-position:${esc(hp.position)}"` : ''}></picture>` : '';
+  const photo = hp && hp.src ? `<picture class="hero-photo" aria-hidden="true">${hp.thumb ? `<source media="(max-width:720px)" srcset="${esc(hp.thumb)}">` : ''}<img src="${esc(hp.src)}" alt="" fetchpriority="high"${hp.position ? ` style="object-position:${esc(hp.position)}"` : ''}></picture>` : '';
   return `<header class="banner ${kind}">${photo}${HERO_DECO}
     <div class="wrap"><${T}>${title}</${T}>${sub ? `<p>${sub}</p>` : ''}${extra}</div></header>`;
 }
@@ -992,12 +1002,12 @@ function cover(it, size){
   if (it.topic === 'baseball'){ const s = score(it.g); return `<div class="cover ${size} t-berry"><span class="res ${s.res}">${RES[s.res]}</span><b class="cv-score">${s.us}<i>:</i>${s.them}</b><span class="cv-sub">vs ${esc(it.g.opponent)}</span></div>`; }
   if (it.topic === 'reading'){
     const rc = it.r.cover;
-    if (rc && rc.src) return `<div class="cover ${size} photo t-leaf"><img src="${esc(size === 'sm' ? (rc.thumb || rc.src) : rc.src)}" alt="${esc(rc.alt || it.r.title)}" loading="lazy" style="object-position:${esc(rc.position || '50% 50%')}"><span class="cv-tag">${esc(it.r.theme || '閱讀')}</span></div>`;
+    if (rc && rc.src) return `<div class="cover ${size} photo t-leaf"><img src="${esc(size === 'sm' ? (rc.thumb || rc.src) : rc.src)}"${size !== 'sm' && rc.thumb ? ` srcset="${esc(rc.thumb)} 640w, ${esc(rc.src)} 1600w" sizes="(max-width: 820px) 100vw, 560px"` : ''} alt="${esc(rc.alt || it.r.title)}" loading="lazy" decoding="async" style="object-position:${esc(rc.position || '50% 50%')}"><span class="cv-tag">${esc(it.r.theme || '閱讀')}</span></div>`;
     return `<div class="cover ${size} t-leaf">${icon('book')}<span class="cv-sub">${esc(it.r.theme || '閱讀')}</span></div>`;
   }
   if (it.topic === 'parents') return `<div class="cover ${size} t-plum">${icon('letter')}<span class="cv-sub">${esc(it.p.series || '親職文章')}</span></div>`;
   const c = it.a.cover;
-  if (c && c.src) return `<div class="cover ${size} photo t-${actTone(it.a.type)}"><img src="${esc(size === 'sm' ? (c.thumb || c.src) : c.src)}" alt="${esc(c.alt || it.a.title)}" loading="lazy" style="object-position:${esc(c.position || '50% 50%')}"><span class="cv-tag">${esc(it.a.type)}</span></div>`;
+  if (c && c.src) return `<div class="cover ${size} photo t-${actTone(it.a.type)}"><img src="${esc(size === 'sm' ? (c.thumb || c.src) : c.src)}"${size !== 'sm' && c.thumb ? ` srcset="${esc(c.thumb)} 640w, ${esc(c.src)} 1600w" sizes="(max-width: 820px) 100vw, 560px"` : ''} alt="${esc(c.alt || it.a.title)}" loading="lazy" decoding="async" style="object-position:${esc(c.position || '50% 50%')}"><span class="cv-tag">${esc(it.a.type)}</span></div>`;
   return `<div class="cover ${size} t-${actTone(it.a.type)}">${icon('camera')}<span class="cv-sub">${esc(it.a.type)}</span></div>`;
 }
 function card(it){
@@ -1047,7 +1057,7 @@ function vContact(){
   const B = banner('page', '聯絡簿', esc(c.note || '每天的作業與提醒都在這裡。'));
   if (!url) return B + band('', '<div class="empty"><p>聯絡簿網址還沒設定。</p></div>');
   return B + band('', `<div class="stack"><div class="btns"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">在新分頁打開聯絡簿</a></div>
-    ${c.embed !== false ? `<div class="frame"><iframe src="${esc(url)}" title="班級聯絡簿" loading="lazy"></iframe></div><p class="muted" style="margin:0;font-size:.9rem">如果上面是空白，請按「在新分頁打開聯絡簿」。</p>` : ''}</div>`);
+    ${c.embed !== false ? `<div class="frame"><iframe src="${esc(url)}" title="班級聯絡簿" loading="lazy" decoding="async"></iframe></div><p class="muted" style="margin:0;font-size:.9rem">如果上面是空白，請按「在新分頁打開聯絡簿」。</p>` : ''}</div>`);
 }
 
 // ---------- 閱讀心得 ----------
@@ -1153,14 +1163,14 @@ function photosHTML(a, title = '活動照片'){
   const ps = a.photos || [];
   if (!ps.length) return '';
   return `<section class="gallery"><div class="sec-head"><h3 class="sub-title">${title}</h3><p>${ps.length} 張・點照片可以放大</p></div>
-    <div class="photos" style="--cols:${ps.length <= 2 ? 3 : ps.length % 5 === 0 ? 5 : ps.length % 4 === 0 ? 4 : ps.length % 3 === 0 ? 3 : 5}">${ps.map((p, i) => `<button class="ph" type="button" data-g="${esc(a.id)}" data-i="${i}" aria-label="放大第 ${i+1} 張：${esc(p.caption || '')}"><img src="${esc(p.thumb || p.src)}" alt="${esc(p.caption || '')}" loading="lazy"></button>`).join('')}</div></section>`;
+    <div class="photos" style="--cols:${ps.length <= 2 ? 3 : ps.length % 5 === 0 ? 5 : ps.length % 4 === 0 ? 4 : ps.length % 3 === 0 ? 3 : 5}">${ps.map((p, i) => `<button class="ph" type="button" data-g="${esc(a.id)}" data-i="${i}" aria-label="放大第 ${i+1} 張：${esc(p.caption || '')}"><img src="${esc(p.thumb || p.src)}" alt="${esc(p.caption || '')}" loading="lazy" decoding="async"></button>`).join('')}</div></section>`;
 }
 // 活動影片：activities.json → videos[{src, poster, caption, duration}]；點了才載入
 function videosHTML(a){
   const vs = a.videos || [];
   if (!vs.length) return '';
   return `<section class="gallery act-videos"><div class="sec-head"><h3 class="sub-title">活動影片</h3><p>${vs.length} 段・點一下播放</p></div>
-    <div class="vids">${vs.map(v => `<figure class="vid"><button class="vid-btn" type="button" data-vsrc="${esc(v.src)}" aria-label="播放影片${v.caption ? '：' + esc(v.caption) : ''}"><img src="${esc(v.poster || '')}" alt="" loading="lazy"><span class="vid-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>${v.duration ? `<span class="vid-dur">${esc(v.duration)}</span>` : ''}</button>${v.caption ? `<figcaption>${esc(v.caption)}</figcaption>` : ''}</figure>`).join('')}</div></section>`;
+    <div class="vids">${vs.map(v => `<figure class="vid"><button class="vid-btn" type="button" data-vsrc="${esc(v.src)}" aria-label="播放影片${v.caption ? '：' + esc(v.caption) : ''}"><img src="${esc(v.poster || '')}" alt="" loading="lazy" decoding="async"><span class="vid-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>${v.duration ? `<span class="vid-dur">${esc(v.duration)}</span>` : ''}</button>${v.caption ? `<figcaption>${esc(v.caption)}</figcaption>` : ''}</figure>`).join('')}</div></section>`;
 }
 // 活動重點整理：activities.json → body（寫法同親職文章）、bodyTitle（區塊標題），選填
 function actTextHTML(a){
@@ -1539,7 +1549,7 @@ function vTerm(k){
     const span = list[0].date === last.date ? md(last.date) : `${md(list[0].date)}–${md(last.date)}`;
     return `<a class="tcup" href="#game-${esc(last.id)}"><span><b>${esc(name)}</b><small>${span}・${list.length} 場・${r.W} 勝 ${r.L} 敗${r.T ? ` ${r.T} 和` : ''}</small></span>${meta?.result ? `<em>${esc(meta.result)}</em>` : ''}</a>`;
   }).join('');
-  const pics = [...acts].reverse().filter(a => a.cover && a.cover.src).map(a => `<a class="tpic" href="#act-${esc(a.id)}"><img src="${esc(a.cover.thumb || a.cover.src)}" alt="${esc(a.cover.alt || a.title)}" loading="lazy" style="object-position:${esc(a.cover.position || '50% 50%')}"><small>${md(a.date)}</small><span>${esc(a.title)}</span></a>`).join('');
+  const pics = [...acts].reverse().filter(a => a.cover && a.cover.src).map(a => `<a class="tpic" href="#act-${esc(a.id)}"><img src="${esc(a.cover.thumb || a.cover.src)}" alt="${esc(a.cover.alt || a.title)}" loading="lazy" decoding="async" style="object-position:${esc(a.cover.position || '50% 50%')}"><small>${md(a.date)}</small><span>${esc(a.title)}</span></a>`).join('');
   const months = groupBy(items, x => x.date.slice(0, 7)).map(([m, list]) => `<section class="tmonth"><h3>${+m.slice(5)}<small>月・${list.length} 筆</small></h3><div class="tlist">${list.map(it => {
     const [, tone] = TOPIC[it.topic], sc = it.g ? score(it.g) : null;
     return `<a class="trow" href="${it.href}"><time>${md(it.date)}</time><span class="ttag t-${tone}">${TSHORT[it.topic]}</span><b>${rt(it.title)}</b>${sc ? `<span class="score-chip"><span class="res ${sc.res}">${RES[sc.res]}</span>${sc.us}:${sc.them}</span>` : '<span></span>'}</a>`; }).join('')}</div></section>`).join('');
@@ -1628,6 +1638,10 @@ $('#view').addEventListener('click', e => {
   const y = window.scrollY; route(); window.scrollTo(0, y);
   document.querySelector(`#view [data-tf="${CSS.escape(TF)}"]`)?.focus();
 });
+document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); const h = document.querySelector('#view h1, #view h2'); (h || $('#view')).setAttribute('tabindex', '-1'); (h || $('#view')).focus(); });
+const navEl = $('.nav');
+const navEdge = () => { navEl.classList.toggle('at-start', navEl.scrollLeft <= 4); navEl.classList.toggle('at-end', navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 4); };
+navEl.addEventListener('scroll', navEdge, {passive:true}); window.addEventListener('resize', navEdge);
 $('#search-form').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value; if (q.trim()) { goSearch(q); $('#q').blur(); } });
 let searchTimer = null;
 $('#view').addEventListener('input', e => {
@@ -1662,7 +1676,17 @@ $('#view').addEventListener('submit', async e => {
 
 // ---------- router ----------
 const VIEWS = {home: vHome, contact: vContact, reading: () => vReading(), gallery: () => vGallery(), baseball: vBaseball, parents: () => vParents()};
-let lastHash = null;
+let lastHash = null, KEEP_FOCUS = false;
+// 個別文章、活動、比賽、球員頁的分頁標題
+function pageTitle(h){
+  const id = h.replace(/^[a-z]+-/, '').split('~')[0];
+  if (h.startsWith('read-')) return D.reading.find(x => x.id === id)?.title;
+  if (h.startsWith('act-')) return D.activities.find(x => x.id === id)?.title;
+  if (h.startsWith('letter-')) return D.parents.find(x => x.id === id)?.title;
+  if (h.startsWith('game-')){ const g = D.games.find(x => x.id === id); return g ? `${fmtD(g.date)} vs ${g.opponent}` : ''; }
+  if (/^s-\d+$/.test(h)){ const k = kid(parseInt(id, 10)); return `${pad2(k.seat)} 號 ${k.nickname}`; }
+  return '';
+}
 function route(){
   FOLDS.clear();
   FOLD_OPEN = curTF() !== 'all';
@@ -1679,15 +1703,27 @@ function route(){
   $('#view').innerHTML = html;
   document.querySelectorAll('#view details.fold[open]').forEach(fillFold);
   document.querySelectorAll('.nav a').forEach(a => a.dataset.v === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (lastHash !== null && lastHash !== h) window.scrollTo(0, 0);
+  const cur = document.querySelector('.nav a[aria-current="page"]');
+  if (cur){ const n = navEl, l = cur.offsetLeft - n.offsetLeft; if (l < n.scrollLeft || l + cur.offsetWidth > n.scrollLeft + n.clientWidth) n.scrollLeft = l - 24; }
+  navEdge();
+  // 分頁標題跟著換頁：「閱讀心得｜新泰16班 本壘報」
+  const hd = document.querySelector('#view .banner h1, #view .banner h2');
+  const pt = h === 'home' ? '' : (pageTitle(h) || (hd ? hd.textContent.replace(/\s+/g, ' ').trim() : ''));
+  document.title = pt && pt !== D.site.className ? `${pt}｜${D.site.className}` : D.site.className;
+  const moved = lastHash !== null && lastHash !== h, live = /^search=/.test(h) && /^search=/.test(lastHash || '');
+  if (moved) window.scrollTo(0, 0);
   const fn = document.querySelector('#view .note.focus');
-  if (fn) requestAnimationFrame(() => fn.scrollIntoView({block:'center'}));
+  if (fn){ fn.setAttribute('tabindex', '-1'); requestAnimationFrame(() => { fn.scrollIntoView({block:'center'}); fn.focus({preventScroll:true}); }); }
+  // 換頁後把焦點移到新頁面的標題，讓報讀軟體從這裡開始念（第一次載入不移，篩選學期時保留原焦點）
+  else if (moved && !live && !KEEP_FOCUS){ const t = document.querySelector('#view h1, #view h2'); if (t){ t.setAttribute('tabindex', '-1'); t.focus({preventScroll:true}); } }
+  KEEP_FOCUS = false;
   hydratePhotos();
   hydrateSecrets();
   lastHash = h;
 }
 // ---------- photo viewer ----------
 let LB = null;
+const BG = ['.skip', '.topbar', '#view', 'footer', '#samplebar'].map(s => document.querySelector(s)).filter(Boolean);
 function lbShow(){
   const p = LB.photos[LB.i];
   $('#lb-img').src = p.src; $('#lb-img').alt = p.caption || '';
@@ -1695,8 +1731,8 @@ function lbShow(){
   $('#lb-count').textContent = `${LB.i + 1} / ${LB.photos.length}`;
   const nx = LB.photos[(LB.i + 1) % LB.photos.length]; if (nx) (new Image()).src = nx.src;
 }
-function lbOpen(photos, i, opener){ LB = {photos, i, opener}; $('#lb').hidden = false; document.body.style.overflow = 'hidden'; lbShow(); $('#lb-close').focus(); }
-function lbClose(){ if (!LB) return; const o = LB.opener; LB = null; $('#lb').hidden = true; document.body.style.overflow = ''; o?.focus?.(); }
+function lbOpen(photos, i, opener){ LB = {photos, i, opener}; $('#lb').hidden = false; BG.forEach(el => el.inert = true); document.body.style.overflow = 'hidden'; lbShow(); $('#lb-close').focus(); }
+function lbClose(){ if (!LB) return; const o = LB.opener; LB = null; $('#lb').hidden = true; BG.forEach(el => el.inert = false); document.body.style.overflow = ''; o?.focus?.(); }
 function lbStep(d){ if (LB){ LB.i = (LB.i + d + LB.photos.length) % LB.photos.length; lbShow(); } }
 $('#view').addEventListener('click', e => {
   const b = e.target.closest('.ph'); if (!b) return;
@@ -1722,7 +1758,7 @@ $('#lb-close').addEventListener('click', lbClose);
 $('#lb-prev').addEventListener('click', () => lbStep(-1));
 $('#lb-next').addEventListener('click', () => lbStep(1));
 $('#lb').addEventListener('click', e => { if (e.target.id === 'lb') lbClose(); });
-document.addEventListener('keydown', e => { if (!LB) return; if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowRight') lbStep(1); else if (e.key === 'ArrowLeft') lbStep(-1); });
+document.addEventListener('keydown', e => { if (!LB) return; if (e.key === 'Tab'){ const f = [...$('#lb').querySelectorAll('button')]; const i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1){ e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } } else if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowRight') lbStep(1); else if (e.key === 'ArrowLeft') lbStep(-1); });
 window.addEventListener('hashchange', () => { lbClose(); route(); });
 load().then(() => { chrome(); route(); }).catch(err => {
   $('#view').innerHTML = band('', `<div class="empty"><p>資料載入失敗：${esc(err.message)}</p><p class="muted" style="margin-top:6px">請確認 data 資料夾裡的檔案都在，而且格式正確。</p></div>`);
