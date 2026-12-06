@@ -1411,8 +1411,8 @@ function vBaseball(){
 
 function boardHTML(g){
   const sc = score(g), n = Math.max(g.lineScore.us.length, g.lineScore.them.length, D.site.inningsPerGame);
-  const usRow = {cls:'us', name:teamShort(), line:g.lineScore.us, r:sc.us, h:teamLine(g, 'us').h, e:g.errors?.us ?? 0};
-  const themRow = {cls:'them', name:g.opponent, line:g.lineScore.them, r:sc.them, h:teamLine(g, 'them').h, e:g.errors?.them ?? 0};
+  const usRow = {cls:'us', name:teamShort(), line:g.lineScore.us, r:sc.us, h:g.partial ? (g.teamStats?.us?.h ?? '—') : teamLine(g, 'us').h, e:g.errors?.us ?? 0};
+  const themRow = {cls:'them', name:g.opponent, line:g.lineScore.them, r:sc.them, h:g.partial ? (g.teamStats?.them?.h ?? '—') : teamLine(g, 'them').h, e:g.errors?.them ?? 0};
   const rows = g.home ? [themRow, usRow] : [usRow, themRow];
   const cell = v => v === null ? '<td class="x">X</td>' : v === undefined ? '<td></td>' : `<td>${v}</td>`;
   let h = '<th class="team" scope="col"><span class="sr">隊伍</span></th>';
@@ -1423,18 +1423,19 @@ function boardHTML(g){
 // 守備位置：batting[].pos 填計分表的代號 1～9（也可以填文字或陣列，例如 [8, 1] 表示中外野轉投手）
 const POS = {1:'投手', 2:'捕手', 3:'一壘', 4:'二壘', 5:'三壘', 6:'游擊', 7:'左外野', 8:'中外野', 9:'右外野'};
 const posText = p => p == null || p === '' ? '' : (Array.isArray(p) ? p : [p]).map(x => POS[x] || String(x)).join('・');
-function batTable(lines, label, first = '球員'){
+// partial：這場只登錄部分球員（例如只有 16 班同學），不顯示合計列
+function batTable(lines, label, first = '球員', partial = false){
   const t = sumBat(lines), hasPos = lines.some(l => posText(l.pos));
   const cols = [['ab','打數'],['h','安打'],['d','二安'],['t','三安'],['hr','全壘'],['rbi','打點'],['r','得分'],['bb','四壞'],['hbp','觸身'],['so','三振'],['sb','盜壘']];
   return `<div class="tscroll"><table class="stat"><thead><tr><th class="l sticky">${first}</th>${hasPos ? '<th class="l">守備</th>' : ''}${cols.map(c => `<th>${c[1]}</th>`).join('')}<th>打擊率</th></tr></thead><tbody>
     ${lines.map(l => `<tr><td class="l sticky${l.sub ? ' subin' : ''}">${label(l)}</td>${hasPos ? `<td class="l pos">${esc(posText(l.pos)) || '—'}</td>` : ''}${cols.map(([k]) => `<td${k === 'h' && l.h >= 2 ? ' class="hi"' : ''}>${l[k] || 0}</td>`).join('')}<td>${avg(sumBat([l]))}</td></tr>`).join('')}
-    <tr class="tot"><td class="l sticky">合計</td>${hasPos ? '<td></td>' : ''}${cols.map(([k]) => `<td>${t[k]}</td>`).join('')}<td>${avg(t)}</td></tr></tbody></table></div>`;
+    ${partial ? '' : `<tr class="tot"><td class="l sticky">合計</td>${hasPos ? '<td></td>' : ''}${cols.map(([k]) => `<td>${t[k]}</td>`).join('')}<td>${avg(t)}</td></tr>`}</tbody></table></div>`;
 }
-function pitTable(lines, label, first){
+function pitTable(lines, label, first, partial = false){
   const t = sumPit(lines);
   const row = (name, x, cls = '') => `<tr${cls}><td class="l sticky">${name}</td><td>${ipStr(x.outs)}</td><td>${x.pitches || '—'}</td><td>${x.h}</td><td>${x.r}</td><td>${x.er}</td><td>${x.bb}</td><td>${x.so}</td><td>${era(x.er, x.outs)}</td></tr>`;
   return `<div class="tscroll"><table class="stat"><thead><tr><th class="l sticky">${first}</th><th>局數</th><th>用球數</th><th>被安打</th><th>失分</th><th>自責分</th><th>四壞</th><th>三振</th><th>防禦率</th></tr></thead>
-    <tbody>${lines.map(l => row(label(l), sumPit([l]))).join('')}${lines.length > 1 ? row('合計', t, ' class="tot"') : ''}</tbody></table></div>`;
+    <tbody>${lines.map(l => row(label(l), sumPit([l]))).join('')}${lines.length > 1 && !partial ? row('合計', t, ' class="tot"') : ''}</tbody></table></div>`;
 }
 function vGame(id){
   const B = banner('page', esc(D.site.teamName), '賽事報導');
@@ -1453,8 +1454,8 @@ function vGame(id){
       ${gamePhotosHTML(g)}
       ${links.length ? `<div><h3 class="sub-title">相關連結</h3><div class="rows">${links.map(l => `<a class="row" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener"><span class="row-main">${l.source ? `<small>${esc(l.source)}</small>` : ''}<b>${esc(l.title || l.url)}</b></span><span class="row-side">開啟 ↗</span></a>`).join('')}</div></div>` : ''}
     </div>`)
-    + (!lines.length && !g.teamStats ? '' : band('alt', secHead('完整數據') + (!lines.length ? teamTable(g) : `<div class="stack"><div><h3 class="sub-title">打擊</h3>${batTable(lines, l => `<span class="muted">${l.sub ? '' : l.order + '　'}</span>${lineName(l)}${l.sub ? '<span class="muted">（替補）</span>' : ''}`)}</div>
-      <div><h3 class="sub-title">投球</h3>${pitTable(g.pitching, l => `${lineName(l)}${DEC[l.dec] ? `<span class="dec">${DEC[l.dec]}</span>` : ''}`, '投手')}</div></div>`)));
+    + (!lines.length && !g.teamStats ? '' : band('alt', secHead('完整數據') + (!lines.length ? teamTable(g) : `<div class="stack"><div><h3 class="sub-title">打擊</h3>${batTable(lines, l => `<span class="muted">${l.sub ? '' : l.order + '　'}</span>${lineName(l)}${l.sub ? '<span class="muted">（替補）</span>' : ''}`, '球員', g.partial)}</div>
+      <div><h3 class="sub-title">投球</h3>${pitTable(g.pitching, l => `${lineName(l)}${DEC[l.dec] ? `<span class="dec">${DEC[l.dec]}</span>` : ''}`, '投手', g.partial)}</div>${g.partial ? `<p class="muted" style="margin:0;font-size:.88rem">${esc(typeof g.partial === 'string' ? g.partial : '這場只登錄部分球員的數據，所以沒有全隊合計。')}</p>` : ''}</div>`)));
 }
 function teamTable(g){
   const sc = score(g), u = teamLine(g, 'us'), t = teamLine(g, 'them');
@@ -1607,7 +1608,8 @@ function vPlayer(seat){
   };
   const pRecent = plog.slice(0, 3);
   const pCols = [['ip','局數'],['pitches','用球數'],['h','被安打'],['r','失分'],['er','自責分'],['bb','四壞'],['so','三振']];
-  const pRole = l => l.g.pitching[0]?.seat === seat ? '先發' : '後援';  // pitching[] 第一位是先發投手
+  // pitching[] 第一位是先發投手；有人填 start 欄位時改用 start:true 的那位（例如先發投手不在名單裡，就全部填 start:false）
+  const pRole = l => { const ps = l.g.pitching, sp = ps.some(x => 'start' in x) ? ps.find(x => x.start) : ps[0]; return sp?.seat === seat ? '先發' : '後援'; };
   const pRecentTable = `<div class="tscroll"><table class="stat"><thead><tr><th class="l sticky">比賽</th><th>角色</th>${pCols.map(c => `<th>${c[1]}</th>`).join('')}<th>勝敗</th></tr></thead><tbody>
     ${pRecent.length ? pRecent.map(l => `<tr><td class="l sticky">${gl(l)}</td><td>${pRole(l)}</td>${pCols.map(([c]) => `<td>${c === 'ip' ? ipStr(outsOf(l.ip)) : c === 'pitches' ? (l.pitches || '—') : (l[c] || 0)}</td>`).join('')}<td>${DEC[l.dec] ? `<span class="dec">${DEC[l.dec]}</span>` : '—'}</td></tr>`).join('')
       : `<tr><td class="l sticky pl-none" colspan="${pCols.length + 3}">登錄投球紀錄後，最近三場會顯示在這裡。</td></tr>`}</tbody></table></div>`;
