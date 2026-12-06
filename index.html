@@ -1626,7 +1626,9 @@ function vPlayer(seat){
   const recentTable = `<div class="tscroll"><table class="stat"><thead><tr><th class="l sticky">比賽</th>${rCols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
     ${recent.length ? recent.map(l => `<tr><td class="l sticky">${gl(l)}</td>${rCols.map(([c]) => `<td>${l[c] || 0}</td>`).join('')}</tr>`).join('')
       : `<tr><td class="l sticky pl-none" colspan="${rCols.length + 1}">個人出賽數據登錄後，最近三場會顯示在這裡。</td></tr>`}</tbody></table></div>`;
-  const trophies = (D.baseball.tournaments || []).filter(t => t.result).map(t => {
+  // 個人頁只列這位同學有參加的盃賽：seats＝只有這些座號，notSeats＝這些座號沒參加；都沒寫＝全隊
+  const inCup = t => (!t.seats || t.seats.includes(+seat)) && !(t.notSeats || []).includes(+seat);
+  const trophies = (D.baseball.tournaments || []).filter(t => t.result && inCup(t)).map(t => {
     const gs = D.games.filter(g => g.tournament === t.name);
     return `<li><b>${esc(t.result)}</b><span>${esc(t.name)}</span><small>${gs.length} 場</small></li>`;
   }).join('');
@@ -1647,7 +1649,7 @@ function vPlayer(seat){
         </div>
       </div>
     </div></header>`;
-  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button><button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button><button type="button" data-jump="pl-team">球隊戰績</button><button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button><button type="button" data-jump="pl-notes">精選心得${picks.length ? ` <small>${picks.length}</small>` : ''}</button></nav>`;
+  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button><button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button><button type="button" data-jump="pl-notes">精選心得${picks.length ? ` <small>${picks.length}</small>` : ''}</button></nav>`;
   const stats = `<section id="pl-stats" class="pl-sec">${secHead('打擊數據', blog.length ? '' : '個人數據還沒登錄，先用「—」表示')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${cells(blog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${cells(blog)}</div></div></div>
