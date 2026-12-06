@@ -1087,17 +1087,25 @@ function bdayBand(){
   const cards = list.map(s => `<a class="bd" href="#s-${pad2(s.seat)}" aria-label="${+s.seat} 號的個人頁" data-bseat="${s.seat}">${seatBadge(s.seat)}<span>${s.alias ? `<b>${esc(s.alias)}</b>` : ''}<small class="bd-day">${+s.bm} 月</small></span><span class="bd-hb">${icon('cake')}今天生日，生日快樂！</span></a>`).join('');
   return band('', `<div class="bd-head">${icon('cake')}<h2 class="sec-title">${title}</h2><small>${list.length} 位</small></div><div class="bd-row">${cards}</div>`, 'bd-wrap');
 }
-// 解鎖過的球員：把「12 月」換成「12/5」，生日當天卡片亮起來
+// 解鎖過的球員：把「12 月」換成「12/5」，生日當天卡片亮起來，並照生日先後重新排列
+// （沒解鎖時只知道月份，同月份先照座號；解鎖後才知道日期，所以排序也在這裡做，不把日期公開）
 async function hydrateBirthdays(){
   const cards = [...document.querySelectorAll('#view [data-bseat]')];
   if (!cards.length) return;
-  const t = todayStr();
+  const t = todayStr(), key = new Map();
   for (const c of cards){
     const bd = (await openSecret(+c.dataset.bseat))?.birthday, m = /(\d+)\s*月\s*(\d+)/.exec(bd || '');
     if (!m) continue;
+    key.set(c, +m[2]);
     c.querySelector('.bd-day').textContent = `${+m[1]}/${+m[2]}`;
     if (+m[1] === +t.slice(5, 7) && +m[2] === +t.slice(8, 10)) c.classList.add('today');
   }
+  if (!key.size) return;
+  const row = cards[0].parentNode, idx = new Map(cards.map((c, i) => [c, i]));
+  const mon = c => +(D.students.find(s => +s.seat === +c.dataset.bseat) || {}).bm;
+  const months = [...new Set(cards.map(mon))];
+  cards.sort((a, b) => months.indexOf(mon(a)) - months.indexOf(mon(b)) || (key.get(a) ?? 99) - (key.get(b) ?? 99) || idx.get(a) - idx.get(b));
+  cards.forEach(c => row.appendChild(c));
 }
 
 const MS_STEP = {
