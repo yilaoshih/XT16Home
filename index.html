@@ -376,6 +376,15 @@ a.row:hover{transform:translateY(-3px);border-left-color:var(--berry);box-shadow
 .paper-note .paper-note-h{font-weight:900}
 .note .refl-note{margin:14px 0 0;padding:10px 14px;font-size:.9rem;line-height:1.75}
 .picks{margin-top:40px}
+/* 聯絡簿手繪：reading.json → drawings[{seat, title, src, thumb, alt}] */
+.draws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.draw{margin:0;padding:12px 12px 14px;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);border-top:4px solid var(--sun)}
+.draw .ph{width:100%;aspect-ratio:3/2;box-shadow:none;background:#FFFFFF}
+.draw .ph img{object-fit:contain}
+.draw figcaption{margin-top:10px;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font-weight:700;color:var(--head);line-height:1.5}
+.draw figcaption .sb{margin:0}
+.draw figcaption a{font-weight:400;font-size:.9rem}
+.pl-draws{margin-bottom:22px}
 .picks-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .picks-head h3{font-family:var(--f-head);font-weight:900;letter-spacing:-.02em;font-size:1.5rem;color:var(--head);margin:0}
 .picks-head .muted{font-size:.8rem;font-weight:700;line-height:1.7;padding:0 10px;color:var(--on-sun);--badge-bg:var(--sun)}
@@ -1214,6 +1223,13 @@ function vContact(){
 function noteHTML(x, focus){
   return `<figure class="note${focus === x.seat ? ' focus' : ''}" data-seat="${x.seat}"><blockquote>${paras(x.text).map(t => `<p>${rt(tokNames(t))}</p>`).join('')}</blockquote><figcaption>${seatBadge(x.seat)}</figcaption>${x.note ? `<aside class="paper-note refl-note"><p class="paper-note-h">補充說明</p>${paras(x.note).map(t => `<p>${esc(t)}</p>`).join('')}</aside>` : ''}</figure>`;
 }
+// 聯絡簿手繪（同學在聯絡簿「今日表現」欄畫的圖）：reading.json → drawings[{seat, title, src, thumb, alt}]
+// 點圖放大：LBSETS[key] 是這一組圖給燈箱用的清單
+const LBSETS = {};
+function drawsHTML(list, key, withLink){
+  LBSETS[key] = list.map(d => ({src:d.src, caption:`${pad2(d.seat)} 號・${d.title || '聯絡簿手繪'}`}));
+  return `<div class="draws">${list.map((d, i) => `<figure class="draw"><button class="ph" type="button" data-lbs="${esc(key)}" data-i="${i}" aria-label="放大：${esc(d.title || '聯絡簿手繪')}"><img src="${esc(d.thumb || d.src)}" alt="${esc(d.alt || d.title || '')}" loading="lazy" decoding="async"></button><figcaption>${seatBadge(d.seat)}<span>${esc(d.title || '')}</span>${withLink && d.r ? `<a href="#read-${esc(d.r.id)}">${fmtD(d.r.date)}〈${esc(d.r.title)}〉</a>` : ''}</figcaption></figure>`).join('')}</div>`;
+}
 // 閱讀文章和活動互相連結：reading.json → activity（活動 id）、activities.json → reading（文章 id），兩邊都選填
 function relLink(href, ico, label, title){
   return `<a class="ext rel" href="${href}"><span class="ext-ico">${icon(ico)}</span><span><small>${label}</small><b>${title}</b></span><span class="ext-go">${icon('go')}</span></a>`;
@@ -1225,6 +1241,7 @@ function vReading(id, focus){
   if (!r) return B + band('', '<a class="back" href="#reading">← 回到最新一篇</a><div class="empty"><p>找不到這篇文章。</p></div>', 'narrow');
   const isLatest = r === D.reading[0];
   const refl = [...(r.reflections || [])].sort((a, b) => a.seat - b.seat);
+  const draws = [...(r.drawings || [])].sort((a, b) => a.seat - b.seat);
   const srcList = (r.sources || []).map(x => safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name));
   const src = srcList.length ? `資料來源：${srcList.join('、')}` : [r.source, r.author].filter(Boolean).map(esc).join('・');
   const link = srcList.length ? '' : safeUrl(r.link);
@@ -1242,6 +1259,7 @@ function vReading(id, focus){
       ${qs.length ? `<section class="think"><h3>${esc(r.questionsTitle || '思考題')}</h3>${qs.map(q => `<div class="q"><p class="q-label">${esc(q.label || '')}${q.kind ? `<span class="chip">${esc(q.kind)}</span>` : ''}</p><p>${esc(q.text)}</p></div>`).join('')}</section>` : ''}
       ${task ? `<section class="task"><h3>${esc(task.title || '寫作任務')}</h3>${task.topic ? `<p class="task-label">札記主題</p><p class="topic">『${esc(task.topic)}』</p>` : ''}${task.text ? `<p>${esc(task.text)}</p>` : ''}${task.hint ? `<p class="task-hint">${esc(task.hint)}</p>` : ''}</section>` : ''}
     </article>
+    ${draws.length ? `<section class="picks" id="draws"><div class="picks-head"><h3>聯絡簿手繪</h3><span class="muted">${draws.length} 張</span></div>${drawsHTML(draws, 'r-' + r.id)}</section>` : ''}
     <section class="picks"><div class="picks-head"><h3>精選心得</h3>${refl.length ? `<span class="muted">老師選出 ${refl.length} 篇</span>` : ''}</div>
       ${refl.length ? `<div class="notes">${refl.map(x => noteHTML(x, focus)).join('')}</div>` : '<div class="empty"><p>老師選出優秀的心得後，會放在這裡。</p></div>'}
     </section>`;
@@ -1635,6 +1653,7 @@ function vPlayer(seat){
   const picks = [...D.reading.flatMap(r => (r.reflections || []).filter(x => x.seat === seat).map(x => ({date:r.date, href:`#read-${r.id}~${pad2(seat)}`, tag:r.theme, title:r.title, x}))),
     ...D.activities.flatMap(a => (a.reflections || []).filter(x => x.seat === seat).map(x => ({date:a.date, href:`#act-${a.id}~${pad2(seat)}`, tag:'活動心得', title:a.title, x})))]
     .sort((p, q) => q.date.localeCompare(p.date));
+  const myDraws = D.reading.flatMap(r => (r.drawings || []).filter(d => d.seat === seat).map(d => ({...d, r})));
   const fact = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd ? esc(dd) : '<span class="tbd">待補</span>'}</dd></div>`;
   // 全名、生日：先放稱呼或「待補」，解密後換成真的內容（hydrateSecrets）
   const sec = (f, fb) => { const v = secOf(seat, f); return `<span data-sec="${f}" data-seat="${+seat}"${v || fb ? '' : ' class="tbd"'}>${esc(v || fb || '待補')}</span>`; };
@@ -1670,8 +1689,9 @@ function vPlayer(seat){
       ${p.profile ? `<div class="pl-intro">${paras(p.profile).map(t => `<p>${esc(t)}</p>`).join('')}</div>` : '<div class="pl-intro tbd-box"><p>這裡可以放一段球員介紹：老師的觀察、教練的評語，或是球員自己寫的一段話。</p></div>'}
     </section>`;
   const notes = `<section id="pl-notes" class="pl-sec">${secHead('精選心得', '老師從聯絡簿札記和活動心得選出的文章')}
+      ${myDraws.length ? `<h3 class="pl-sub">聯絡簿手繪</h3><div class="pl-draws">${drawsHTML(myDraws, 'pl-' + seat, true)}</div>${picks.length ? '<h3 class="pl-sub">心得文章</h3>' : ''}` : ''}
       ${picks.length ? `<div class="rows">${picks.map(({date, href, tag, title, x}) => `<a class="row" href="${esc(href)}"><span class="row-main"><small>${fmtD(date)}${tag ? '・' + esc(tag) : ''}</small><b>${esc(title)}</b><span class="clamp">${rt(tokNames(paras(x.text).join(' ')))}</span></span><span class="row-side">讀心得 →</span></a>`).join('')}</div>`
-        : '<div class="empty"><p>還沒有精選心得。</p></div>'}
+        : myDraws.length ? '' : '<div class="empty"><p>還沒有精選心得。</p></div>'}
     </section>`;
   const myMs = milestones().list.filter(m => m.seat === seat);
   const msSec = `<section id="pl-ms" class="pl-sec">${secHead('個人里程碑', myMs.length ? `${myMs.length} 個` : '')}${myMs.length ? `<div class="ms-grid">${myMs.map(m => msBadge(m, false)).join('')}</div>` : '<p class="muted">還沒有個人里程碑。第一支安打、第一次登板、第一篇精選心得，都會記在這裡。</p>'}</section>`;
@@ -1903,6 +1923,7 @@ function lbClose(){ if (!LB) return; const o = LB.opener; LB = null; $('#lb').hi
 function lbStep(d){ if (LB){ LB.i = (LB.i + d + LB.photos.length) % LB.photos.length; lbShow(); } }
 $('#view').addEventListener('click', e => {
   const b = e.target.closest('.ph'); if (!b) return;
+  if (b.dataset.lbs){ const set = LBSETS[b.dataset.lbs]; if (set) lbOpen(set, +b.dataset.i, b); return; }
   const a = D.activities.find(x => x.id === b.dataset.g) || D.games.find(x => x.id === b.dataset.g); if (a) lbOpen(a.photos, +b.dataset.i, b);
 });
 $('#view').addEventListener('click', e => {
