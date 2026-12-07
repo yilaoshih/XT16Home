@@ -182,6 +182,9 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .tbd{color:var(--ink-2);font-weight:400;font-size:.9rem;border:1px dashed var(--rule);border-radius:4px;padding:0 6px}
 .pl-intro{padding:18px 20px;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);line-height:1.9}
 .pl-intro p{margin:0 0 .6em}.pl-intro p:last-child{margin:0}
+.pl-bio.pl-bio4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pl-ih{margin:0 0 .3em;font-size:.85rem;font-weight:700;color:var(--ink-2);letter-spacing:.08em}
+.pl-intro p+.pl-ih{margin-top:1em}
 .tbd-box{background:none;box-shadow:none;border:1.5px dashed var(--rule);color:var(--ink-2);text-align:center}
 .note.focus{outline:3px solid var(--sun);outline-offset:3px;animation:flash 1.6s ease-out 1}
 @keyframes flash{0%{outline-color:transparent}20%{outline-color:var(--sun)}100%{outline-color:var(--sun)}}
@@ -574,6 +577,7 @@ footer a{color:var(--hero-ink)}
   .paper{padding:24px 22px}
   .pl-boxes{grid-template-columns:minmax(0,1fr)}
   .pl-bio{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pl-bio.pl-bio4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pl-bio div:last-child:nth-child(odd){grid-column:1/-1}
 }
 @media (max-width:640px){
@@ -1685,8 +1689,8 @@ function vPlayer(seat){
     </section>`;
   const teamSec = trophies ? `<section id="pl-team" class="pl-sec">${secHead('球隊戰績', '和球隊一起打下的成績')}<ul class="pl-trophies">${trophies}</ul></section>` : '';
   const bio = `<section id="pl-bio" class="pl-sec">${secHead('球員小檔案')}
-      <dl class="pl-bio">${fact('稱呼', k.nickname)}${fact('守備位置', pos)}${fact('我的目標', p.goal)}</dl>
-      ${p.profile ? `<div class="pl-intro">${paras(p.profile).map(t => `<p>${esc(t)}</p>`).join('')}</div>` : '<div class="pl-intro tbd-box"><p>這裡可以放一段球員介紹：老師的觀察、教練的評語，或是球員自己寫的一段話。</p></div>'}
+      <dl class="pl-bio${k.alias ? ' pl-bio4' : ''}">${fact('稱呼', k.nickname)}${k.alias ? fact('綽號', k.alias) : ''}${fact('守備位置', pos)}${fact('我的目標', p.goal)}</dl>
+      ${p.aliasWhy || p.profile ? `<div class="pl-intro">${p.aliasWhy ? `<h3 class="pl-ih">綽號由來</h3>${paras(p.aliasWhy).map(t => `<p>${esc(t)}</p>`).join('')}` : ''}${p.profile ? `${p.aliasWhy ? '<h3 class="pl-ih">自我介紹</h3>' : ''}${paras(p.profile).map(t => `<p>${esc(t)}</p>`).join('')}` : ''}</div>` : '<div class="pl-intro tbd-box"><p>這裡可以放一段球員介紹：老師的觀察、教練的評語，或是球員自己寫的一段話。</p></div>'}
     </section>`;
   const notes = `<section id="pl-notes" class="pl-sec">${secHead('精選心得', '老師從聯絡簿札記和活動心得選出的文章')}
       ${myDraws.length ? `<h3 class="pl-sub">聯絡簿手繪</h3><div class="pl-draws">${drawsHTML(myDraws, 'pl-' + seat, true)}</div>${picks.length ? '<h3 class="pl-sub">心得文章</h3>' : ''}` : ''}

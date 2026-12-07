@@ -9,6 +9,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/01.json",
+      "goal": "安打率可以提高",
+      "aliasWhy": "因為上一次運動會的時候在大腿上畫緊繃，所以叫緊繃。",
+      "profile": "我的守備位置是外野。我的目標是打贏二重。",
       "secret": {
         "iv": "OkbZ1wzCdQhkKd/V",
         "ct": "fUCkGcU8WK/7piIYPbVdXDr1kmh9XchJdi/4uh8FBOuJcETY1Abxu9wwhE48HIceRJHmA8fOrTy74IK520vGt7b9dtMM"
