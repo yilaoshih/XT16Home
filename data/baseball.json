@@ -176,7 +176,9 @@
       ],
       "bt": "右投左打",
       "photo": "images/players/12.json",
-      "profile": "我是外野手。",
+      "goal": "外野守備可以變得更好",
+      "aliasWhy": "Mogin 是泰雅族語。",
+      "profile": "我是外野手，我的目標是外野守備可以變得更好。",
       "secret": {
         "iv": "J5ET+FKiu9SaSB+O",
         "ct": "K+m/jHLsPEwiE0cH+JMK8kLsUbL6ERkgS3nGeZylEMcr5yWpRkgywdFziTIiDiAg6U5Vnb+pxhfnvsXhPxLq+HSEaTr5"
