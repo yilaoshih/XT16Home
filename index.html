@@ -1628,11 +1628,11 @@ const lockForm = seat => `<form class="lockbox" data-seat="${+seat}"><div class=
 
 // 生活分享卡片：短文直接全部顯示；長文先顯示兩行，點「看全文」展開
 function lifeCard(x){
-  const body = paras(tokNames(x.text)).map(t => `<p>${rt(t)}</p>`).join('');
+  const body = paras(tokNames(x.text)).map(t => `<p>${rt(t)}</p>`).join('');  // 只有圖（心情塗鴉）時可以沒有內文
   const long = String(x.text || '').length > 90;
   const pic = x.photo ? `<figure class="life-pic"><button class="ph" type="button" data-lbs="life-${esc(x.id)}" data-i="0" aria-label="放大：${esc(x.title)}"><img src="${esc(x.photo.thumb || x.photo.src)}" alt="${esc(x.photo.alt || x.title)}" loading="lazy" decoding="async"></button></figure>` : '';
   return `<article class="life-card" id="life-${esc(x.id)}"><div class="life-head"><span class="life-meta">${x.tag ? `<span class="life-tag">${esc(x.tag)}</span>` : ''}<span class="num">${fmtD(x.date)}</span><span>${esc(x.from || "聯絡簿")}</span></span><h3>${esc(x.title)}</h3></div>${pic}
-    ${long ? `<details class="life-more-box"><summary><span class="clamp">${rt(tokNames(paras(x.text).join(' ')))}</span><span class="life-more">看全文 ↓</span></summary><div class="life-body">${body}</div></details>` : `<div class="life-body">${body}</div>`}</article>`;
+    ${long ? `<details class="life-more-box"><summary><span class="clamp">${rt(tokNames(paras(x.text).join(' ')))}</span><span class="life-more">看全文 ↓</span></summary><div class="life-body">${body}</div></details>` : body ? `<div class="life-body">${body}</div>` : ''}</article>`;
 }
 function vPlayer(seat){
   const p = plr(seat), k = kid(seat);
@@ -1688,7 +1688,6 @@ function vPlayer(seat){
     .sort((p, q) => q.date.localeCompare(p.date));
   const myLife = (D.life || []).filter(x => x.seat === seat);
   for (const x of myLife) if (x.photo) LBSETS['life-' + x.id] = [{src:x.photo.src, caption:`${pad2(seat)} 號・${x.title}`}];
-  const myDraws = D.reading.flatMap(r => (r.drawings || []).filter(d => d.seat === seat).map(d => ({...d, r})));
   const fact = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd ? esc(dd) : '<span class="tbd">待補</span>'}</dd></div>`;
   // 全名、生日：先放稱呼或「待補」，解密後換成真的內容（hydrateSecrets）
   const sec = (f, fb) => { const v = secOf(seat, f); return `<span data-sec="${f}" data-seat="${+seat}"${v || fb ? '' : ' class="tbd"'}>${esc(v || fb || '待補')}</span>`; };
@@ -1723,9 +1722,8 @@ function vPlayer(seat){
       ${p.aliasWhy || p.profile ? `<div class="pl-intro">${p.aliasWhy ? `<h3 class="pl-ih">綽號由來</h3>${paras(p.aliasWhy).map(t => `<p>${esc(t)}</p>`).join('')}` : ''}${p.profile ? `${p.aliasWhy ? '<h3 class="pl-ih">自我介紹</h3>' : ''}${paras(p.profile).map(t => `<p>${esc(t)}</p>`).join('')}` : ''}</div>` : '<div class="pl-intro tbd-box"><p>這裡可以放一段球員介紹：老師的觀察、教練的評語，或是球員自己寫的一段話。</p></div>'}
     </section>`;
   const notes = `<section id="pl-notes" class="pl-sec">${secHead('精選心得', '老師從聯絡簿札記和活動心得選出的文章')}
-      ${myDraws.length ? `<h3 class="pl-sub">聯絡簿手繪</h3><div class="pl-draws">${drawsHTML(myDraws, 'pl-' + seat, true)}</div>${picks.length ? '<h3 class="pl-sub">心得文章</h3>' : ''}` : ''}
       ${picks.length ? `<div class="rows">${picks.map(({date, href, tag, title, x}) => `<a class="row" href="${esc(href)}"><span class="row-main"><small>${fmtD(date)}${tag ? '・' + esc(tag) : ''}</small><b>${esc(title)}</b><span class="clamp">${rt(tokNames(paras(x.text).join(' ')))}</span></span><span class="row-side">讀心得 →</span></a>`).join('')}</div>`
-        : myDraws.length ? '' : '<div class="empty"><p>還沒有精選心得。</p></div>'}
+        : '<div class="empty"><p>還沒有精選心得。</p></div>'}
     </section>`;
   const life = `<section id="pl-life" class="pl-sec">${secHead('生活分享', '球場和教室以外的日常，老師從聯絡簿選出')}
       ${myLife.length ? `<div class="life">${myLife.map(lifeCard).join('')}</div>`
