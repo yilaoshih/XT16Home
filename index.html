@@ -388,6 +388,21 @@ a.row:hover{transform:translateY(-3px);border-left-color:var(--berry);box-shadow
 .draw figcaption .sb{margin:0}
 .draw figcaption a{font-weight:400;font-size:.9rem}
 .pl-draws{margin-bottom:22px}
+/* 生活分享：life.json → [{id, seat, date, tag, title, text}]；聯絡簿橫線紙卡片，點標題展開全文 */
+.life{display:grid;gap:14px}
+.life-card{position:relative;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);border-left:4px solid var(--btn);overflow:hidden}
+.life-card summary{list-style:none;cursor:pointer;padding:16px 20px 14px;display:grid;gap:4px}
+.life-card summary::-webkit-details-marker{display:none}
+.life-card summary:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+.life-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:.85rem;color:var(--ink-2)}
+.life-meta .num{font-family:var(--f-num);letter-spacing:.03em}
+.life-tag{display:inline-block;padding:0 9px;border-radius:4px;background:var(--btn);color:#FFFFFF;font-weight:700;line-height:1.7;transform:skewX(-6deg)}
+.life-card h3{margin:0;font-weight:900;font-size:1.15rem;line-height:1.5;color:var(--head)}
+.life-card .clamp{-webkit-line-clamp:2;color:var(--ink)}
+.life-more{font-size:.85rem;font-weight:700;color:var(--link)}
+.life-card[open] .clamp,.life-card[open] .life-more{display:none}
+.life-body{padding:2px 20px 18px;line-height:2;background-image:repeating-linear-gradient(to bottom,transparent 0 calc(2em - 1px),var(--rule) calc(2em - 1px) 2em);background-origin:content-box}
+.life-body p{margin:0}
 .picks-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .picks-head h3{font-family:var(--f-head);font-weight:900;letter-spacing:-.02em;font-size:1.5rem;color:var(--head);margin:0}
 .picks-head .muted{font-size:.8rem;font-weight:700;line-height:1.7;padding:0 10px;color:var(--on-sun);--badge-bg:var(--sun)}
@@ -987,6 +1002,8 @@ const DEC = {W:'勝投', L:'敗投', S:'救援'};
 
 async function load(){
   const names = ['site','students','reading','activities','baseball','parents'];
+  // 生活分享（選填檔，沒有也不影響其他頁）
+  const lifeP = fetch('data/life.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []).catch(() => []);
   const got = await Promise.all(names.map(n => fetch(`data/${n}.json`, {cache:'no-cache'}).then(r => {
     if (!r.ok) throw new Error(`data/${n}.json（${r.status}）`); return r.json();
   })));
@@ -997,6 +1014,7 @@ async function load(){
   D.reading.sort(byDateDesc);
   D.activities.sort(byDateDesc);
   D.parents.sort(byDateDesc);
+  D.life = (await lifeP).sort(byDateDesc);
 }
 
 function chrome(){
@@ -1656,6 +1674,7 @@ function vPlayer(seat){
   const picks = [...D.reading.flatMap(r => (r.reflections || []).filter(x => x.seat === seat).map(x => ({date:r.date, href:`#read-${r.id}~${pad2(seat)}`, tag:r.theme, title:r.title, x}))),
     ...D.activities.flatMap(a => (a.reflections || []).filter(x => x.seat === seat).map(x => ({date:a.date, href:`#act-${a.id}~${pad2(seat)}`, tag:'活動心得', title:a.title, x})))]
     .sort((p, q) => q.date.localeCompare(p.date));
+  const myLife = (D.life || []).filter(x => x.seat === seat);
   const myDraws = D.reading.flatMap(r => (r.drawings || []).filter(d => d.seat === seat).map(d => ({...d, r})));
   const fact = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd ? esc(dd) : '<span class="tbd">待補</span>'}</dd></div>`;
   // 全名、生日：先放稱呼或「待補」，解密後換成真的內容（hydrateSecrets）
@@ -1670,7 +1689,7 @@ function vPlayer(seat){
         </div>
       </div>
     </div></header>`;
-  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button><button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button><button type="button" data-jump="pl-notes">精選心得${picks.length ? ` <small>${picks.length}</small>` : ''}</button></nav>`;
+  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button><button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button><button type="button" data-jump="pl-notes">精選心得${picks.length ? ` <small>${picks.length}</small>` : ''}</button><button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button></nav>`;
   const stats = `<section id="pl-stats" class="pl-sec">${secHead('打擊數據', blog.length ? '' : '個人數據還沒登錄，先用「—」表示')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${cells(blog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${cells(blog)}</div></div></div>
@@ -1695,9 +1714,13 @@ function vPlayer(seat){
       ${picks.length ? `<div class="rows">${picks.map(({date, href, tag, title, x}) => `<a class="row" href="${esc(href)}"><span class="row-main"><small>${fmtD(date)}${tag ? '・' + esc(tag) : ''}</small><b>${esc(title)}</b><span class="clamp">${rt(tokNames(paras(x.text).join(' ')))}</span></span><span class="row-side">讀心得 →</span></a>`).join('')}</div>`
         : myDraws.length ? '' : '<div class="empty"><p>還沒有精選心得。</p></div>'}
     </section>`;
+  const life = `<section id="pl-life" class="pl-sec">${secHead('生活分享', '球場和教室以外的日常，老師從生活札記選出')}
+      ${myLife.length ? `<div class="life">${myLife.map(x => `<details class="life-card" id="life-${esc(x.id)}"><summary><span class="life-meta">${x.tag ? `<span class="life-tag">${esc(x.tag)}</span>` : ''}<span class="num">${fmtD(x.date)}</span><span>生活札記</span></span><h3>${esc(x.title)}</h3><span class="clamp">${rt(tokNames(paras(x.text).join(' ')))}</span><span class="life-more">看全文 ↓</span></summary><div class="life-body">${paras(tokNames(x.text)).map(t => `<p>${rt(t)}</p>`).join('')}</div></details>`).join('')}</div>`
+        : '<div class="empty"><p>還沒有生活分享。</p></div>'}
+    </section>`;
   const myMs = milestones().list.filter(m => m.seat === seat);
   const msSec = `<section id="pl-ms" class="pl-sec">${secHead('個人里程碑', myMs.length ? `${myMs.length} 個` : '')}${myMs.length ? `<div class="ms-grid">${myMs.map(m => msBadge(m, false)).join('')}</div>` : '<p class="muted">還沒有個人里程碑。第一支安打、第一次登板、第一篇精選心得，都會記在這裡。</p>'}</section>`;
-  return hero + tabs + band('', stats + msSec) + (teamSec ? band('alt', teamSec) : '') + band(teamSec ? '' : 'alt', bio) + band(teamSec ? 'alt' : '', notes);
+  return hero + tabs + band('', stats + msSec) + (teamSec ? band('alt', teamSec) : '') + band(teamSec ? '' : 'alt', bio) + band(teamSec ? 'alt' : '', notes) + band(teamSec ? '' : 'alt', life);
 }
 
 // ---------- 搜尋 ----------
