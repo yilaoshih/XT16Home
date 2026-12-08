@@ -259,6 +259,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/19.json",
+      "goal": "擊球率可以提高",
+      "aliasWhy": "可能是因為我的肌肉比較多吧。",
+      "profile": "我喜歡打棒球跟玩電動，我喜歡吃比薩。我現在的位置是一壘，目標是希望擊球率可以提高。",
       "secret": {
         "iv": "82FF9SiYik1lLH+2",
         "ct": "3Eo20/V4CL6BA9AY9+b6/sNtjiyYZgD6JlqkRml7vcXa0joS92rYMt0tpW++CfUH1Llzd1c5wuWSstPQvd2uIseZQFMK"
@@ -299,6 +302,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/22.json",
+      "goal": "國中首支外野安打",
+      "aliasWhy": "我的綽號不多，我可以接受的應該是阿澤。",
+      "profile": "我是 7 年 16 班 22 號，我最愛打棒球，我個性活潑、開朗，人緣好。我的守備位置是外野（外野都可以守），我的目標是國中首支外野安打。",
       "secret": {
         "iv": "fUAepkHDEt6o8G+a",
         "ct": "AnsvzQG0MXuhB2Fnyr6tCGbYr1XbN8t4b+LIeTWY+01ZX5PmT51ER8QIn26tdeIJgdFOgN3jwnIBUMvjuF7NK9ska4cT"
@@ -326,6 +332,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/24.json",
+      "goal": "對抗賽冠軍",
+      "aliasWhy": "因為我覺得聽起來還不錯，也是我的英文名字。",
+      "profile": "我的興趣是打棒球。我的守備位置是捕手，這個位置是負責領導大家，也算是一個球隊中的領頭羊。而我現在的目標是對抗賽冠軍，下個目標是 U15 中華隊，而我的最終目標是被全世界最強的日本高中保送，打進甲子園拿下冠軍。",
       "secret": {
         "iv": "A5ERYsX/3glzcY2n",
         "ct": "hmMTjDqiPlVngCpHpirm7BKCU1Rec1PJ8Tfe6ZAlL/hKesxltMH7BZJC4geQrzSof8vAQGCEr1N1V4u8FuYpDdeBnWC4"
