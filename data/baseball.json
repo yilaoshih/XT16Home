@@ -57,6 +57,9 @@
       ],
       "bt": "左投左打",
       "photo": "images/players/04.json",
+      "goal": "上場比賽，拿下王牌投手",
+      "aliasWhy": "因為有教練這樣叫我。",
+      "profile": "我的守備位置是投手、外野、一壘，我的目標是上場比賽，拿下王牌投手。",
       "secret": {
         "iv": "BjRZRGz7v3V0SsUH",
         "ct": "KUWo3XOvxiiqOo5y2ZTR0J6j9sPIdq19OPyyvrFHokfutyRJljQW8xDdwEgBDeOMAs62n/qIEQ6SOqitb03wkCrIrxMz"
@@ -87,6 +90,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/06.json",
+      "goal": "早日拿下穩定先發",
+      "aliasWhy": "平常大家都叫我宏咻，從國小就有人會這樣叫我。",
+      "profile": "我個性比較外向，講話比較直接，希望早日可以拿下穩定先發。我的守備位置目前是投手和三壘手，但是我的夢想是當游擊手和王牌投手，帶領球隊拿下冠軍。",
       "secret": {
         "iv": "BIT5GteezMgczcye",
         "ct": "rZEQRVaDkykGZ5xQw+tKLbYa6aYLwHKt32iFbwSWCm7SQKDqiZfeVMcMmheJyT5ej0Xq0Kgg57pXnJ+Ki+gWheZnZPJI"
@@ -146,6 +152,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/10.json",
+      "goal": "在球場上變得更強、打出全壘打",
+      "aliasWhy": "因為他們都說我的臉很像包子。",
+      "profile": "我的興趣是打棒球、玩遊戲。我的守備位置在右外野，我的目標是可以繼續在球場上變得更強、打出全壘打。",
       "secret": {
         "iv": "3YrZVJZuQm70kfZn",
         "ct": "PXm/C4YFrH0zmLOCziZjJi18yCbu18qB88VNz4JcM7RFT8a5B3TYGgEd3zTAEZUK0/GV9UCtKZFW17W/zfYMr2jn2r7f"
@@ -225,6 +234,8 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/15.json",
+      "goal": "代替學長的位置",
+      "profile": "我來自忠義國小，在國小時我是當家三壘手，我希望可以打出好成績，高中進到好的學校。我的守備位置是三壘手，我希望我能代替學長的位置。",
       "secret": {
         "iv": "CCrdzVdJnppYoPZD",
         "ct": "CjqcWF2KFAv9SC250WwaPM3rF8IzKcFBbt7Tyl1BESlRrxXxjlWLwsi2cPDUuHW7SNOOhB8JBJdXYOc9xhS4X/v5P/33"
@@ -312,6 +323,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/21.json",
+      "goal": "二壘守得更加穩定",
+      "aliasWhy": "我媽叫我寫的。",
+      "profile": "我來自中港國小，我的專長是打棒球，希望來到這裡可以精進自己。二壘目標守得比 9 號好，要更加穩定。",
       "secret": {
         "iv": "2UQhhVwsD+1Z/TmL",
         "ct": "vPNG6MObfuIP2pVKMovrrFjfxH20JNROYu2EC9BSTgqnW3hKMaZ+TlvQLr9hwr7ddr7qK2TIfYjglsDK1pX7/rOfcvNZ"
