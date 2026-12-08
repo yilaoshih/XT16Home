@@ -110,6 +110,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/08.json",
+      "goal": "先發二壘",
+      "aliasWhy": "因為我喜歡。",
+      "profile": "大家好，我是大巨人，喜歡打棒球。我的守備位置是二壘，我的目標是先發二壘。",
       "secret": {
         "iv": "0xEmyI8ls2LyfZXe",
         "ct": "hc7QqiD+KeLN9SLKL43JI8tnIrNSik4SVhutgs0s8J+BDTIvCiBjiSLxABnnmlqrpO0fjFolQbDJCEsOp7Toco/FviGd"
