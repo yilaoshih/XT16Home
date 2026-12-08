@@ -495,6 +495,8 @@ a.row:hover{transform:translateY(-3px);border-left-color:var(--berry);box-shadow
 a .sb,a.sb{transition:background .15s,box-shadow .15s}
 a:hover .sb,a.sb:hover{background:var(--btn-hover);box-shadow:0 0 0 2px var(--sun)}
 .sb.hit{box-shadow:0 0 0 2px var(--sun)}
+.nt{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:baseline}
+.nt-al{font-weight:700;margin:0 .25em 0 .1em}
 .sbw{white-space:nowrap}
 .player .sb{width:54px;height:54px;font-size:1.45rem;margin:0}
 .who .sb{width:84px;height:84px;font-size:2.3rem;margin:0}
@@ -807,8 +809,11 @@ const firstSentence = t => { const m = String(t || '').match(/^[^。！？]*[。
 // 文字裡先把同學換成記號 \uE000座號\uE001，輸出 HTML 時（rt／tk）再換成紅色圓形徽章。
 const TK = seat => `\uE000${pad2(+seat)}\uE001`;
 const seatBadge = (seat, hit) => `<span class="sb${hit ? ' hit' : ''}" title="${+seat} 號">${pad2(+seat)}</span>`;
+// 名字出現的地方：紅色座號徽章，後面接綽號（students.json alias）；沒有綽號就只放座號
+const aliasOf = seat => (D.kids && D.kids.get(+seat) || {}).alias || '';
+const nameTag = (seat, hit) => { const a = aliasOf(seat); return a ? `<span class="nt">${seatBadge(seat, hit)}<span class="nt-al">${esc(a)}</span></span>` : seatBadge(seat, hit); };
 // 徽章後面緊接的標點（、，。）跟徽章黏在一起，避免換行後「、」跑到行首
-const tk = html => String(html).replace(/\uE000((?:<\/?mark>|\d)+)\uE001([、，。；：！？）」』]?)/g, (_, x, pu) => { const b = seatBadge(x.replace(/<[^>]*>/g, ''), x.includes('<mark>')); return pu ? `<span class="sbw">${b}${pu}</span>` : b; }).replace(/[\uE000\uE001]/g, '');
+const tk = html => String(html).replace(/\uE000((?:<\/?mark>|\d)+)\uE001([、，。；：！？）」』]?)/g, (_, x, pu) => { const b = nameTag(x.replace(/<[^>]*>/g, ''), x.includes('<mark>')); return pu ? `<span class="sbw">${b}${pu}</span>` : b; }).replace(/[\uE000\uE001]/g, '');
 const rt = s => tk(esc(s));
 // 資料裡的「1號朱」「14號陳又」（背號＋稱呼）換成記號；只換背號和稱呼對得上班級名單的
 function tokNames(t){
@@ -999,7 +1004,7 @@ const starHTML = g => { const st = gStar(g); return st ? `<div class="mvp"><span
 // ---------- people ----------
 const kid = seat => D.kids.get(+seat) || {seat:+seat, nickname:`${pad2(seat)} 號`};
 const plr = seat => D.players.get(+seat);
-const plLabel = seat => seatBadge(seat);
+const plLabel = seat => nameTag(seat);
 // 紀錄表上的一列：班上同學連到個人頁；其他年級的隊友只顯示遮名
 const lineName = l => l.seat ? `<a href="#s-${pad2(l.seat)}" aria-label="${+l.seat} 號的個人頁">${plLabel(l.seat)}</a>` : `<span class="other">${esc(l.name || '隊友')}</span>`;
 const DEC = {W:'勝投', L:'敗投', S:'救援'};
@@ -1197,7 +1202,7 @@ function milestones(){
   return MS;
 }
 function msBadge(m, withWho = true){
-  const who = m.seat && withWho ? `・${pad2(m.seat)} ${esc(kid(m.seat).nickname)}` : '';
+  const who = m.seat && withWho ? `・${nameTag(m.seat)}` : '';
   const inner = `<span class="ms-plate${m.seat ? ' p' : ''}${m.kind === 'manual' ? ' star' : ''}" aria-hidden="true">${m.kind === 'manual' ? '★' : m.n}</span><span><b>${esc(m.title)}</b><small>${fmtD(m.date)}${who}</small></span>`;
   return m.href ? `<a class="ms" href="${esc(m.href)}">${inner}</a>` : `<div class="ms">${inner}</div>`;
 }
@@ -1246,14 +1251,14 @@ function vContact(){
 
 // ---------- 閱讀心得 ----------
 function noteHTML(x, focus){
-  return `<figure class="note${focus === x.seat ? ' focus' : ''}" data-seat="${x.seat}"><blockquote>${paras(x.text).map(t => `<p>${rt(tokNames(t))}</p>`).join('')}</blockquote><figcaption>${seatBadge(x.seat)}</figcaption>${x.note ? `<aside class="paper-note refl-note"><p class="paper-note-h">補充說明</p>${paras(x.note).map(t => `<p>${esc(t)}</p>`).join('')}</aside>` : ''}</figure>`;
+  return `<figure class="note${focus === x.seat ? ' focus' : ''}" data-seat="${x.seat}"><blockquote>${paras(x.text).map(t => `<p>${rt(tokNames(t))}</p>`).join('')}</blockquote><figcaption>${nameTag(x.seat)}</figcaption>${x.note ? `<aside class="paper-note refl-note"><p class="paper-note-h">補充說明</p>${paras(x.note).map(t => `<p>${esc(t)}</p>`).join('')}</aside>` : ''}</figure>`;
 }
 // 聯絡簿手繪（同學在聯絡簿「今日表現」欄畫的圖）：reading.json → drawings[{seat, title, src, thumb, alt}]
 // 點圖放大：LBSETS[key] 是這一組圖給燈箱用的清單
 const LBSETS = {};
 function drawsHTML(list, key, withLink){
   LBSETS[key] = list.map(d => ({src:d.src, caption:`${pad2(d.seat)} 號・${d.title || '聯絡簿手繪'}`}));
-  return `<div class="draws">${list.map((d, i) => `<figure class="draw"><button class="ph" type="button" data-lbs="${esc(key)}" data-i="${i}" aria-label="放大：${esc(d.title || '聯絡簿手繪')}"><img src="${esc(d.thumb || d.src)}" alt="${esc(d.alt || d.title || '')}" loading="lazy" decoding="async"></button><figcaption>${seatBadge(d.seat)}<span>${esc(d.title || '')}</span>${withLink && d.r ? `<a href="#read-${esc(d.r.id)}">${fmtD(d.r.date)}〈${esc(d.r.title)}〉</a>` : ''}</figcaption></figure>`).join('')}</div>`;
+  return `<div class="draws">${list.map((d, i) => `<figure class="draw"><button class="ph" type="button" data-lbs="${esc(key)}" data-i="${i}" aria-label="放大：${esc(d.title || '聯絡簿手繪')}"><img src="${esc(d.thumb || d.src)}" alt="${esc(d.alt || d.title || '')}" loading="lazy" decoding="async"></button><figcaption>${nameTag(d.seat)}<span>${esc(d.title || '')}</span>${withLink && d.r ? `<a href="#read-${esc(d.r.id)}">${fmtD(d.r.date)}〈${esc(d.r.title)}〉</a>` : ''}</figcaption></figure>`).join('')}</div>`;
 }
 // 閱讀文章和活動互相連結：reading.json → activity（活動 id）、activities.json → reading（文章 id），兩邊都選填
 function relLink(href, ico, label, title){
@@ -1906,7 +1911,7 @@ function pageTitle(h){
   if (h.startsWith('act-')) return D.activities.find(x => x.id === id)?.title;
   if (h.startsWith('letter-')) return D.parents.find(x => x.id === id)?.title;
   if (h.startsWith('game-')){ const g = D.games.find(x => x.id === id); return g ? `${fmtD(g.date)} vs ${g.opponent}` : ''; }
-  if (/^s-\d+$/.test(h)){ const k = kid(parseInt(id, 10)); return `${pad2(k.seat)} 號 ${k.nickname}`; }
+  if (/^s-\d+$/.test(h)){ const k = kid(parseInt(id, 10)); return `${pad2(k.seat)} 號${k.alias ? ' ' + k.alias : ''}`; }
   return '';
 }
 function route(){
