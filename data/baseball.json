@@ -40,6 +40,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/03.json",
+      "goal": "120 km",
+      "aliasWhy": "因為有一天在聽歌的時候，○○○就把他編成一首歌了。",
+      "profile": "我的守備位置是投手和外野手，目標是 120 km。",
       "secret": {
         "iv": "8+P55gCss96nO3GK",
         "ct": "nIZSTDarklPBw+LGu3MObq0JY2K0lBF9eYRtBOKqUbQCmqdsPQwPxkOtQBLJlMA5qdh7IIOkmXLzmYBJ7gFqFHC1Nw0B"
@@ -154,6 +157,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/11.json",
+      "goal": "幹掉二重、新埔",
+      "aliasWhy": "因為跟名字很像。",
+      "profile": "我的興趣是打棒球，我要打上中職。我的守備位置是游擊、投手，我的目標是幹掉二重、新埔。",
       "secret": {
         "iv": "JHRA7PoztTvvNvmO",
         "ct": "wuRpVb//fGTkFNq2TvaZGYR9la5HXzcBeaIzvGtVGanmER0zJubXCK++h4Qq3rMvCjYXLWUd6wCIVXg4Er0991s+1M1F"
@@ -220,6 +226,9 @@
       ],
       "bt": "左投左打",
       "photo": "images/players/16.json",
+      "goal": "成為王牌，把每個人都三振",
+      "aliasWhy": "我的綽號也可以叫布丁，因為我色差很大，另外一個叫黑糖，因為我很黑。",
+      "profile": "我來自忠義國小，我希望以後可以去日本プロ野球，當上エース投手。我的守備位置是投手，其實我的夢想就是成為一個王牌，在球場上，我想要把每個人都三振！",
       "secret": {
         "iv": "0MrtCcgjMdwwzbeu",
         "ct": "dAUIfnJS6GJxozGmr0Y3KqhDrEYIhUvr7p/4c3QK5QWW/Tv+NbcYqdj4Ns4vzeCsNHOtls9OPERasH1bHDDZ59JgQXeB"
@@ -319,6 +328,8 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/23.json",
+      "goal": "全國進 8 強、當先發",
+      "profile": "我的守備是二遊，目標是全國進 8 強。我的守備位置是游擊手，目標是當先發。",
       "secret": {
         "iv": "6pV1pHL3lRfaJGoy",
         "ct": "jaQtrnKAVtEZyxo/oaOp9Is4XH+YHT4bpLDweBKv+rw5a6UFjS8iW6OzNBxR+zW/WKgEQWQASQBSIv1rj/z6skCvIBjC"
