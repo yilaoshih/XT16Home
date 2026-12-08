@@ -100,6 +100,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/07.json",
+      "goal": "每場都有機會上場",
+      "aliasWhy": "很多人都這樣叫。",
+      "profile": "大家好，請大家多多指教。我的守備位置是右外野，我的目標是每場都有機會上場。",
       "secret": {
         "iv": "YnkKNKDNcS/aG+Se",
         "ct": "3hDora0Fp3ENGQ3ksh1PtfAePSfTiSA8JC8De4hVNBzOZpcMuMqRGsoM1jpLlP/ZMUx2D4XKOSeCdHLPlqRSa/B5ZJX7"
@@ -173,6 +176,7 @@
       ],
       "bt": "右投左打",
       "photo": "images/players/12.json",
+      "profile": "我是外野手。",
       "secret": {
         "iv": "J5ET+FKiu9SaSB+O",
         "ct": "K+m/jHLsPEwiE0cH+JMK8kLsUbL6ERkgS3nGeZylEMcr5yWpRkgywdFziTIiDiAg6U5Vnb+pxhfnvsXhPxLq+HSEaTr5"
@@ -186,6 +190,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/13.json",
+      "goal": "場場先發",
+      "aliasWhy": "因為我的荒野亂鬥有一個戰隊叫阿公67。",
+      "profile": "我的守備位置是左外野，我的目標是場場先發。",
       "secret": {
         "iv": "TNkvFm9tqwmC5h5Q",
         "ct": "PTT3vlyV+cq/KV2azNtEcMBJ87+Ov8l2Zk+7GDirTX2VeigU0XLSghnHdOubQYjdpxiMvNct2aonapMCDyNOU2oh1Acx"
@@ -199,6 +206,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/14.json",
+      "goal": "考上平鎮",
+      "aliasWhy": "因為○的台語是嘎。",
+      "profile": "德音國小畢業，守備專長捕手、投手，目標是考上平鎮，走向更高的舞臺。捕手希望抓跑者越來越好，幫助球隊贏球。",
       "secret": {
         "iv": "CgjstwzPfzkDIEkf",
         "ct": "mLwgrItSfnwRV4TesJTigOz0p0fs0Z8VWQhkzxGc1ffXeU41WE9th6VUHHYkIu3YlqR7u2vorFAxgSTPtPNW31V0BYF0"
@@ -284,6 +294,8 @@
       ],
       "bt": "左投左打",
       "photo": "images/players/20.json",
+      "goal": "成為主力球員",
+      "profile": "我的興趣是打棒球，守備位子是投手，希望可以成為主力球員。因為我是左投，我想用我的優點幫助球隊。",
       "secret": {
         "iv": "S7p/yDWkIlTY23/W",
         "ct": "oQqO05yCA/t6IkzE05FliMd5uVYNzTIcZNjrK48lM1VlQERq0YXoOS3HpOPsjRlmTsRQRxplNoJYK6SJQGBBDSceTkDp"
@@ -361,6 +373,8 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/25.json",
+      "goal": "穩定先發",
+      "profile": "平時喜歡打棒球，現在在讀國一，也希望每天都能進步。我的守備位置是二壘手，目標是穩定先發。",
       "secret": {
         "iv": "TLORTejvo8nwCWPU",
         "ct": "guDqNf2bJXy7EK7Z4S4aRAAlS1OUCzwknShbCS+spLYYbRw3Ucje98lSdIoUCSQibSYygYvRG+Fs+cC0bgo3Iql08yBK"

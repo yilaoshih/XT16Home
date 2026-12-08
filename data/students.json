@@ -34,6 +34,7 @@
   {
     "seat": 7,
     "nickname": "沈",
+    "alias": "尼克星",
     "bm": 3
   },
   {
@@ -61,16 +62,19 @@
   {
     "seat": 12,
     "nickname": "秋",
+    "alias": "魔杖",
     "bm": 7
   },
   {
     "seat": 13,
     "nickname": "許",
+    "alias": "阿公67",
     "bm": 8
   },
   {
     "seat": 14,
     "nickname": "陳又",
+    "alias": "阿嘎",
     "bm": 9
   },
   {
