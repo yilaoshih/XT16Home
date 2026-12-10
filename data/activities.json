@@ -587,5 +587,70 @@
     "albumUrl": "",
     "bodyTitle": "10 號候選人的參選理念",
     "body": "1. 延長午休時間。\n2. 溫度過高改線上升旗。\n3. 合作社提供正餐食物。\n4. 邀請富邦啦啦隊參與校慶。\n5. 我願意與我的同學一起不要亂丟垃圾，讓校園更美好。"
+  },
+  {
+    "id": "a261210",
+    "date": "2026-12-10",
+    "type": "校園活動",
+    "title": "學生自治會選舉——投票日",
+    "description": "12 月 10 日是 115 學年度第十一屆學生自治會選舉的投票日。上週的政見發表會，我們班的 12號秋 登記參選 10 號候選人，同學上台助選；這一天，全校同學在體育館排隊領票、走進圈票處、把選票投進投票匭，用自己的一票選出學生自治會的代表。",
+    "highlights": [],
+    "cover": {
+      "src": "images/a261210/cover.jpg",
+      "thumb": "images/a261210/cover-s.jpg",
+      "alt": "投完票，大家笑開了",
+      "position": "50% 45%"
+    },
+    "photos": [
+      {
+        "src": "images/a261210/01.jpg",
+        "thumb": "images/a261210/01-s.jpg",
+        "caption": "拿到綠色選票，排隊時先仔細看清楚每一位候選人"
+      },
+      {
+        "src": "images/a261210/02.jpg",
+        "thumb": "images/a261210/02-s.jpg",
+        "caption": "同學湊在一起，邊看選票邊討論"
+      },
+      {
+        "src": "images/a261210/03.jpg",
+        "thumb": "images/a261210/03-s.jpg",
+        "caption": "把選票舉到眼前，一個字一個字看"
+      },
+      {
+        "src": "images/a261210/04.jpg",
+        "thumb": "images/a261210/04-s.jpg",
+        "caption": "輪到了，拿著選票走進圈票處"
+      },
+      {
+        "src": "images/a261210/05.jpg",
+        "thumb": "images/a261210/05-s.jpg",
+        "caption": "圈票處一次一人，在布簾後面自己做決定"
+      },
+      {
+        "src": "images/a261210/06.jpg",
+        "thumb": "images/a261210/06-s.jpg",
+        "caption": "伸手拉開布簾，準備圈下手中的一票"
+      },
+      {
+        "src": "images/a261210/07.jpg",
+        "thumb": "images/a261210/07-s.jpg",
+        "caption": "排在投票匭前，有人投票、有人還在確認"
+      },
+      {
+        "src": "images/a261210/08.jpg",
+        "thumb": "images/a261210/08-s.jpg",
+        "caption": "把選票投進投票匭，完成神聖的一票"
+      },
+      {
+        "src": "images/a261210/09.jpg",
+        "thumb": "images/a261210/09-s.jpg",
+        "caption": "投完票，大家笑開了"
+      }
+    ],
+    "albumUrl": "",
+    "related": [
+      "a261204b"
+    ]
   }
 ]

@@ -1376,7 +1376,14 @@ function albumHTML(a){
   return D.site.albumNote ? `<p class="album-note">${icon('camera')}<span>${esc(D.site.albumNote)}</span></p>` : '';
 }
 function actBody(a){
-  return `<p>${rt(tokNames(a.description))}</p>${(a.highlights || []).length ? `<ul>${a.highlights.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${albumHTML(a)}`;
+  return `<p>${rt(tokNames(a.description))}</p>${(a.highlights || []).length ? `<ul>${a.highlights.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${actRelHTML(a)}${albumHTML(a)}`;
+}
+// 相關活動：activities.json → related["活動id"]（選填）；只要一邊寫，兩邊的活動頁都會互相連結
+function actRelHTML(a){
+  const ids = new Set(a.related || []);
+  for (const x of D.activities) if ((x.related || []).includes(a.id)) ids.add(x.id);
+  const rel = D.activities.filter(x => x !== a && ids.has(x.id)).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+  return rel.map(x => relLink(`#act-${esc(x.id)}`, 'camera', `相關活動・${md(x.date)}・${x.date < a.date ? '前情提要' : x.date > a.date ? '後續' : '同一天'}`, esc(x.title))).join('');
 }
 function photosHTML(a, title = '活動照片'){
   const ps = a.photos || [];
