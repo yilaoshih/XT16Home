@@ -512,6 +512,13 @@ a:hover .sb,a.sb:hover{background:var(--btn-hover);box-shadow:0 0 0 2px var(--su
 .leaders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .ldr{padding:14px 16px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border-top:4px solid var(--head)}
 .ldr h4{margin:0 0 8px;font-size:.95rem;font-weight:900;color:var(--head);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.ldr.bat{border-top-color:var(--berry)}
+.ldr.pit{border-top-color:var(--sun)}
+.ldr-name{display:inline-flex;align-items:center;gap:6px}
+.ldr-tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.5;vertical-align:middle}
+.ldr-tag.bat{background:var(--berry-soft);color:var(--link)}
+.ldr-tag.pit{background:var(--sun-soft);color:var(--sun-ink)}
+.ldr-key{margin:0 0 10px;font-size:.85rem;color:var(--ink-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ldr h4 small{font-weight:400;color:var(--ink-2);font-size:.8rem}
 .ldr ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ldr li{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto;gap:8px;align-items:center}
@@ -594,6 +601,9 @@ footer a{color:var(--hero-ink)}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
   .leaders{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ldr{padding:12px 10px}
+  .ldr li{gap:5px}
+  .ldr .v{font-size:.95rem}
   .highlights{grid-template-columns:repeat(2,minmax(0,1fr))}
   .paper{padding:24px 22px}
   .pl-boxes{grid-template-columns:minmax(0,1fr)}
@@ -1060,8 +1070,19 @@ function fillFold(d){
   const body = d.querySelector(':scope > .fold-body');
   if (!body || body.dataset.done) return;
   const f = FOLDS.get(d.dataset.fold);
-  if (f){ body.innerHTML = f(); body.dataset.done = '1'; }
+  if (f){ body.innerHTML = f(); body.dataset.done = '1'; fitLdr(body); }
 }
+// 排行榜的名字不換行：放不下時逐步縮小字體（最小 9px），不截斷
+function fitLdr(root = document){
+  // 只縮綽號文字，座號圓圈維持原本大小
+  root.querySelectorAll('.ldr li a').forEach(a => {
+    const t = a.querySelector('.nt-al'); if (!t) return;
+    t.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(t).fontSize);
+    while (a.scrollWidth > a.clientWidth + 0.5 && px > 9){ px -= 0.5; t.style.fontSize = px + 'px'; }
+  });
+}
+let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => fitLdr(), 150); });
 document.addEventListener('toggle', e => { const d = e.target; if (d.dataset?.fold && d.open) fillFold(d); }, true);
 
 function news(){
@@ -1409,6 +1430,12 @@ function gamePhotosHTML(g){
   if (g.photos.length) return photosHTML(g, '比賽剪影');
   return `<section class="gallery"><div class="sec-head"><h3 class="sub-title">比賽剪影</h3><p>球場上的精彩瞬間</p></div><div class="empty"><p>比賽照片整理好後，會放在這裡。</p></div></section>`;
 }
+// 排行榜用的數值（上壘率、OPS 由高到低；WHIP 由低到高）
+const obpN = t => { const d = t.ab + t.bb + t.hbp + t.sf; return d ? (t.h + t.bb + t.hbp) / d : 0; };
+const opsN = t => obpN(t) + (t.ab ? (t.h + t.d + 2*t.t + 3*t.hr) / t.ab : 0);
+const whipN = t => t.outs ? (t.h + t.bb) * 3 / t.outs : 0;
+const fmt3 = v => v.toFixed(3).replace(/^0(?=\.)/, '');
+function rankRate(arr, f, show){ return arr.slice().sort((a, b) => f(b.t) - f(a.t) || b.t.ab - a.t.ab).slice(0, 3).map(x => [x.seat, show(f(x.t))]); }
 function rankTop(arr, f){ return arr.filter(x => f(x.t) > 0).sort((a, b) => f(b.t) - f(a.t)).slice(0, 3).map(x => [x.seat, f(x.t)]); }
 function leadersHTML(){
   const games = D.games, bat = new Map(), pit = new Map();
@@ -1416,18 +1443,28 @@ function leadersHTML(){
     for (const b of g.batting){ if (!b.seat) continue; if (!bat.has(b.seat)) bat.set(b.seat, []); bat.get(b.seat).push(b); }
     for (const p of g.pitching){ if (!p.seat) continue; if (!pit.has(p.seat)) pit.set(p.seat, []); pit.get(p.seat).push(p); }
   }
-  const B = [...bat].map(([seat, l]) => ({seat, t: sumBat(l)})), P = [...pit].map(([seat, l]) => ({seat, t: sumPit(l)}));
-  const nb = games.filter(g => (g.batting || []).length).length || 1, np = games.filter(g => (g.pitching || []).length).length || 1;
-  const minAB = D.site.minABPerGame * nb, minOuts = np * 3;
+  const B = [...bat].map(([seat, l]) => ({seat, t: sumBat(l)})), P = [...pit].map(([seat, l]) => ({seat, t: {...sumPit(l), w: l.filter(x => x.dec === 'W').length}}));
+  // 防禦率、WHIP 的門檻：累計投球局數，site.json 的 minIP 可以覆蓋，預設 1 局
+  const minIP = D.site.minIP ?? 1;
+  // 打擊率、上壘率、OPS 的門檻：累計打席（打數＋四壞＋觸身＋高飛犧牲打），site.json 的 minPA 可以覆蓋，預設 2
+  const minPA = D.site.minPA ?? 2, pa = t => t.ab + t.bb + t.hbp + t.sf, minOuts = minIP * 3;
   const boards = [
-    {name:'打擊率', note:`至少 ${minAB} 打數`, rows: B.filter(x => x.t.ab >= minAB).sort((a, b) => b.t.h/b.t.ab - a.t.h/a.t.ab || b.t.h - a.t.h).slice(0, 3).map(x => [x.seat, avg(x.t)])},
-    {name:'安打', rows: rankTop(B, t => t.h)},
-    {name:'打點', rows: rankTop(B, t => t.rbi)},
-    {name:'盜壘', rows: rankTop(B, t => t.sb)},
-    {name:'投手三振', rows: rankTop(P, t => t.so)},
-    {name:'防禦率', note:`至少 ${np} 局`, rows: P.filter(x => x.t.outs >= minOuts).sort((a, b) => a.t.er/a.t.outs - b.t.er/b.t.outs).slice(0, 3).map(x => [x.seat, era(x.t.er, x.t.outs)])},
-  ];
-  return `<div class="leaders">${boards.map(b => `<div class="ldr"><h4>${b.name}${b.note ? `<small>${b.note}</small>` : ''}</h4>
+    {kind:'bat', name:'打擊率', note:`至少 ${minPA} 打席`, rows: B.filter(x => pa(x.t) >= minPA && x.t.ab).sort((a, b) => b.t.h/b.t.ab - a.t.h/a.t.ab || b.t.h - a.t.h).slice(0, 3).map(x => [x.seat, avg(x.t)])},
+    {kind:'bat', name:'上壘率', note:`至少 ${minPA} 打席`, rows: rankRate(B.filter(x => pa(x.t) >= minPA), obpN, v => fmt3(v))},
+    {kind:'bat', name:'OPS', note:`至少 ${minPA} 打席`, rows: rankRate(B.filter(x => pa(x.t) >= minPA), opsN, v => fmt3(v))},
+    {kind:'bat', name:'安打', rows: rankTop(B, t => t.h)},
+    {kind:'bat', name:'打點', rows: rankTop(B, t => t.rbi)},
+    {kind:'bat', name:'得分', rows: rankTop(B, t => t.r)},
+    {kind:'bat', name:'盜壘', rows: rankTop(B, t => t.sb)},
+    {kind:'pit', name:'勝投', rows: rankTop(P, t => t.w)},
+    {kind:'pit', name:'投球局數', rows: rankTop(P, t => t.outs).map(([seat, o]) => [seat, ipStr(o)])},
+    {kind:'pit', name:'三振', rows: rankTop(P, t => t.so)},
+    {kind:'pit', name:'防禦率', note:`至少 ${minIP} 局`, rows: P.filter(x => x.t.outs >= minOuts).sort((a, b) => a.t.er/a.t.outs - b.t.er/b.t.outs || b.t.outs - a.t.outs).slice(0, 3).map(x => [x.seat, era(x.t.er, x.t.outs)])},
+    {kind:'pit', name:'WHIP', note:`至少 ${minIP} 局`, rows: P.filter(x => x.t.outs >= minOuts).sort((a, b) => whipN(a.t) - whipN(b.t) || b.t.outs - a.t.outs).slice(0, 3).map(x => [x.seat, whipN(x.t).toFixed(2)])},
+      ];
+  const KIND = {bat:'野手', pit:'投手'};
+  return `<p class="ldr-key"><span class="ldr-tag bat">野手</span>打擊、跑壘排行　<span class="ldr-tag pit">投手</span>投球排行</p>
+  <div class="leaders">${boards.map(b => `<div class="ldr ${b.kind}"><h4><span class="ldr-name"><span class="ldr-tag ${b.kind}">${KIND[b.kind]}</span>${b.name}</span>${b.note ? `<small>${b.note}</small>` : ''}</h4>
     ${b.rows.length ? `<ol>${b.rows.map(([seat, v], i) => `<li><span class="rk">${i+1}</span><a href="#s-${pad2(seat)}" aria-label="${+seat} 號的個人頁">${plLabel(seat)}</a><span class="v">${v}</span></li>`).join('')}</ol>` : '<p class="muted" style="margin:0;font-size:.85rem">還沒有人達到門檻</p>'}</div>`).join('')}</div>`;
 }
 const GLOSS = () => `<dl class="gloss">
@@ -1435,6 +1472,7 @@ const GLOSS = () => `<dl class="gloss">
   <div><dt>打擊率</dt><dd>安打 ÷ 打數</dd></div>
   <div><dt>上壘率</dt><dd>（安打＋四壞＋觸身）÷ 打席</dd></div>
   <div><dt>長打率</dt><dd>壘打數 ÷ 打數</dd></div>
+  <div><dt>OPS</dt><dd>上壘率＋長打率，越高代表越會上壘也越有長打</dd></div>
   <div><dt>打點</dt><dd>因為自己打擊讓隊友得分</dd></div>
   <div><dt>防禦率</dt><dd>每 ${D.site.inningsPerGame} 局平均自責分</dd></div>
   <div><dt>自責分</dt><dd>不是因為守備失誤而失的分</dd></div>
