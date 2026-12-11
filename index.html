@@ -442,6 +442,8 @@ a.row:hover{transform:translateY(-3px);border-left-color:var(--berry);box-shadow
 .cv-tag{position:absolute;left:12px;bottom:12px;color:#FFFFFF;font-size:.8rem;font-weight:700;line-height:1.8;padding:0 12px;--badge-bg:var(--btn)}
 .album-note{display:flex!important;align-items:center;gap:8px;font-size:.92rem;color:var(--ink-2);background:var(--card);box-shadow:var(--shadow);border-radius:8px;padding:6px 14px;width:fit-content}
 .album-note .ico{width:18px;height:18px;color:var(--berry)}
+.photo-note{margin:10px 0 0;font-size:.85rem;color:var(--ink-2)}
+footer .foot-note{flex-basis:100%}
 .gallery{margin-top:40px}
 .stack>.gallery{margin-top:0}
 .act-notes{margin-top:44px}
@@ -1043,7 +1045,7 @@ function chrome(){
   $('#samplebar').hidden = !s.sample;
   const dates = [...D.games, ...D.reading, ...D.activities, ...D.parents].map(x => x.date).sort();
   const tp = safeUrl(s.teamPage?.url);
-  $('#foot').innerHTML = `<span>${esc(s.className)}${s.motto || s.subtitle ? '・' + esc(s.motto || s.subtitle) : ''}</span><span>${tp ? `<a href="${esc(tp)}" target="_blank" rel="noopener">${esc(s.teamPage.label || '球隊粉絲專頁')}</a>　・　` : ''}最近更新：${dates.length ? fmtD(dates[dates.length-1]) : '—'}</span>`;
+  $('#foot').innerHTML = `<span>${esc(s.className)}${s.motto || s.subtitle ? '・' + esc(s.motto || s.subtitle) : ''}</span><span>${tp ? `<a href="${esc(tp)}" target="_blank" rel="noopener">${esc(s.teamPage.label || '球隊粉絲專頁')}</a>　・　` : ''}最近更新：${dates.length ? fmtD(dates[dates.length-1]) : '—'}</span>${s.photoNote ? `<span class="foot-note">${esc(s.photoNote)}</span>` : ''}`;
 }
 
 // ---------- shared pieces ----------
@@ -1375,6 +1377,8 @@ function albumHTML(a){
   if (!(a.photos || []).length && !(a.videos || []).length) return '';   // 沒有照片的活動（例如只有心得）不顯示相簿提示
   return D.site.albumNote ? `<p class="album-note">${icon('camera')}<span>${esc(D.site.albumNote)}</span></p>` : '';
 }
+// 撤照片提示：site.json → photoNote（頁尾每頁都有；活動照片下方再放一次）
+const photoNoteHTML = () => D.site.photoNote ? `<p class="photo-note">${esc(D.site.photoNote)}</p>` : '';
 function actBody(a){
   return `<p>${rt(tokNames(a.description))}</p>${(a.highlights || []).length ? `<ul>${a.highlights.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${actRelHTML(a)}${albumHTML(a)}`;
 }
@@ -1389,7 +1393,7 @@ function photosHTML(a, title = '活動照片'){
   const ps = a.photos || [];
   if (!ps.length) return '';
   return `<section class="gallery"><div class="sec-head"><h3 class="sub-title">${title}</h3><p>${ps.length} 張・點照片可以放大</p></div>
-    <div class="photos" style="--cols:${ps.length <= 2 ? 3 : ps.length % 5 === 0 ? 5 : ps.length % 4 === 0 ? 4 : ps.length % 3 === 0 ? 3 : 5}">${ps.map((p, i) => `<button class="ph" type="button" data-g="${esc(a.id)}" data-i="${i}" aria-label="放大第 ${i+1} 張：${esc(p.caption || '')}"><img src="${esc(p.thumb || p.src)}" alt="${esc(p.caption || '')}" loading="lazy" decoding="async"></button>`).join('')}</div></section>`;
+    <div class="photos" style="--cols:${ps.length <= 2 ? 3 : ps.length % 5 === 0 ? 5 : ps.length % 4 === 0 ? 4 : ps.length % 3 === 0 ? 3 : 5}">${ps.map((p, i) => `<button class="ph" type="button" data-g="${esc(a.id)}" data-i="${i}" aria-label="放大第 ${i+1} 張：${esc(p.caption || '')}"><img src="${esc(p.thumb || p.src)}" alt="${esc(p.caption || '')}" loading="lazy" decoding="async"></button>`).join('')}</div>${photoNoteHTML()}</section>`;
 }
 // 活動影片：activities.json → videos[{src, poster, caption, duration}]；點了才載入
 function videosHTML(a){
