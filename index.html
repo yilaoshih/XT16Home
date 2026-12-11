@@ -179,6 +179,22 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .pl-tabs button:hover::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:4px;background:var(--berry);transform:skewX(-20deg)}
 .pl-tabs small{font-family:var(--f-num);font-weight:600;color:var(--berry)}
 .pl-sec{scroll-margin-top:84px}
+.me-row{grid-template-columns:auto minmax(0,1fr) auto;padding:10px 14px}
+.me-row .row-main{text-decoration:none;color:inherit}
+.me-ph{width:72px;aspect-ratio:4/3}
+.me-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tl{display:grid;gap:18px}
+.tl-mh{margin:0 0 8px;font-size:1.05rem;color:var(--head);display:flex;align-items:baseline;gap:8px}
+.tl-mh small{font-weight:400;font-size:.82rem;color:var(--ink-2)}
+.tl-list{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid var(--rule);display:grid;gap:8px}
+.tl-i{position:relative}
+.tl-i::before{content:"";position:absolute;left:-21px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--tone,var(--head));box-shadow:0 0 0 3px var(--page)}
+.tl-i>a,.tl-i>button,.tl-i>div{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;font:inherit;color:var(--ink);text-decoration:none;background:var(--card);border:0;border-radius:10px;box-shadow:var(--shadow);padding:10px 14px;cursor:pointer}
+.tl-i>div{cursor:default}
+.tl-i>a:hover,.tl-i>button:hover{box-shadow:var(--shadow-up)}
+.tl-d{font-family:var(--f-num);font-weight:600;color:var(--head);padding-top:2px}
+.tl-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.tl-t{line-height:1.6}
 .pl-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .pl-box{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;border-top:4px solid var(--berry)}
 .pl-box h3{margin:0 0 10px;font-family:var(--f-num);font-size:1rem;font-weight:600;color:var(--head);letter-spacing:.04em}
@@ -1748,6 +1764,50 @@ function lifeCard(x){
   return `<article class="life-card" id="life-${esc(x.id)}"><div class="life-head"><span class="life-meta">${x.tag ? `<span class="life-tag">${esc(x.tag)}</span>` : ''}<span class="num">${fmtD(x.date)}</span><span>${esc(x.from || "聯絡簿")}</span></span><h3>${esc(x.title)}</h3></div>${pic}
     ${long ? `<details class="life-more-box"><summary><span class="clamp">${rt(tokNames(paras(x.text).join(' ')))}</span><span class="life-more">看全文 ↓</span></summary><div class="life-body">${body}</div></details>` : body ? `<div class="life-body">${body}</div>` : ''}</article>`;
 }
+// ---------- 個人頁：照片標座號、出賽、時間軸 ----------
+// 照片標座號：activities.json → photos[].seats（照片裡有哪幾號同學，選填）；比賽剪影 baseball.json → games[].photos[].seats 也可以
+// 個人頁（密碼後）會列出「我出現的活動」。沒有標的照片不影響任何頁面。
+function myPhotoSets(seat){
+  const out = [];
+  for (const a of D.activities){ const ps = (a.photos || []).filter(x => (x.seats || []).includes(+seat)); if (ps.length) out.push({date:a.date, title:a.title, href:`#act-${a.id}`, kind:'活動', photos:ps}); }
+  for (const g of D.games){ const ps = (g.photos || []).filter(x => (x.seats || []).includes(+seat)); if (ps.length) out.push({date:g.date, title:`vs ${g.opponent}`, href:`#game-${g.id}`, kind:'比賽剪影', photos:ps}); }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+// 這位同學的比賽：有個人紀錄的（上場）＋名單內盃賽的其他場（隨隊）
+function myGames(seat){
+  const cups = new Map((D.baseball.tournaments || []).map(t => [t.name, t]));
+  const inCup = t => !!t && (!t.seats || t.seats.includes(+seat)) && !(t.notSeats || []).includes(+seat);
+  return D.games.map(g => {
+    const b = (g.batting || []).filter(l => l.seat === +seat), q = (g.pitching || []).filter(l => l.seat === +seat);
+    if (b.length || q.length){
+      const t = sumBat(b), pt = sumPit(q), bits = [];
+      if (b.length) bits.push(`${t.ab} 打數 ${t.h} 安打${t.rbi ? `・${t.rbi} 打點` : ''}${t.r ? `・${t.r} 得分` : ''}${t.bb ? `・${t.bb} 四壞` : ''}`);
+      if (q.length) bits.push(`投 ${ipStr(pt.outs)} 局・${pt.so} 三振${q.some(l => l.dec) ? '・' + q.filter(l => DEC[l.dec]).map(l => DEC[l.dec]).join('') : ''}`);
+      return {g, played:true, text:bits.join('；')};
+    }
+    return inCup(cups.get(g.tournament)) ? {g, played:false, text:'隨隊參賽'} : null;
+  }).filter(Boolean);
+}
+const gameLine = x => { const sc = score(x.g); return `<a class="row" href="#game-${esc(x.g.id)}"><span class="row-main"><small>${fmtD(x.g.date)}・${esc(x.g.tournament || x.g.event || '')}</small><b>vs ${esc(x.g.opponent)}・${RES[sc.res]} ${sc.us}:${sc.them}</b><span class="clamp">${esc(x.text)}</span></span><span class="row-side">${x.played ? '上場紀錄' : '看戰報'} →</span></a>`; };
+function photoSetRows(sets, seat){
+  return `<div class="rows">${sets.map((x, i) => { const key = `me-${seat}-${i}`; LBSETS[key] = x.photos.map(p => ({src:p.src, caption:p.caption}));
+    return `<div class="row me-row"><button class="ph me-ph" type="button" data-lbs="${key}" data-i="0" aria-label="放大：${esc(x.title)}的照片"><img src="${esc(x.photos[0].thumb || x.photos[0].src)}" alt="" loading="lazy" decoding="async"></button><a class="row-main" href="${esc(x.href)}"><small>${fmtD(x.date)}・${x.kind}</small><b>${esc(x.title)}</b><span class="clamp">${x.photos.length} 張照片裡有你</span></a><span class="row-side">${x.photos.length} 張</span></div>`; }).join('')}</div>`;
+}
+// 我的時間軸：心得、生活分享、比賽、里程碑、照片，依日期串起來（全部由現有資料算出）
+function timelineHTML(seat, picks, life, games, ms, sets){
+  const ev = [
+    ...picks.map(x => ({date:x.date, tag:'精選心得', tone:'leaf', title:x.title, href:x.href})),
+    ...life.map(x => ({date:x.date, tag:'生活分享', tone:'plum', title:x.title, jump:'pl-life'})),
+    ...games.map(x => ({date:x.g.date, tag:x.played ? '上場' : '隨隊比賽', tone:'berry', title:`vs ${x.g.opponent}${x.played ? '：' + x.text : ''}`, href:`#game-${x.g.id}`})),
+    ...ms.map(m => ({date:m.date, tag:'里程碑', tone:'sun', title:m.title, href:m.href})),
+    ...sets.map(x => ({date:x.date, tag:'照片', tone:'sun', title:`${x.title}（${x.photos.length} 張有你）`, href:x.href})),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  if (!ev.length) return '';
+  const months = groupBy(ev, x => x.date.slice(0, 7));
+  return `<div class="tl">${months.map(([ym, list]) => `<section class="tl-m"><h3 class="tl-mh">${+ym.slice(0, 4)} 年 ${+ym.slice(5, 7)} 月<small>${list.length} 則</small></h3><ol class="tl-list">${list.map(x => {
+    const inner = `<span class="tl-d">${md(x.date)}</span><span class="tl-b"><span class="chip t-${x.tone}">${x.tag}</span><span class="tl-t">${rt(tokNames(x.title))}</span></span>`;
+    return `<li class="tl-i t-${x.tone}">${x.href ? `<a href="${esc(x.href)}">${inner}</a>` : x.jump ? `<button type="button" data-jump-to="${x.jump}">${inner}</button>` : `<div>${inner}</div>`}</li>`; }).join('')}</ol></section>`).join('')}</div>`;
+}
 function vPlayer(seat){
   const p = plr(seat), k = kid(seat);
   if (!p) return banner('page', esc(D.site.teamName), '球員個人紀錄') + band('', '<a class="back" href="#baseball">← 回到球場表現</a><div class="empty"><p>找不到這位球員。</p></div>');
@@ -1815,7 +1875,10 @@ function vPlayer(seat){
         </div>
       </div>
     </div></header>`;
-  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button><button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button><button type="button" data-jump="pl-notes">精選心得${picks.length ? ` <small>${picks.length}</small>` : ''}</button><button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button></nav>`;
+  const sets = myPhotoSets(seat), myG = myGames(seat), myMs = milestones().list.filter(m => m.seat === seat);
+  const tl = timelineHTML(seat, picks, myLife, myG, myMs, sets);
+  const hasNotes = picks.length || sets.length || myG.length;
+  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button>${tl ? '<button type="button" data-jump="pl-tl">時間軸</button>' : ''}<button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button>${hasNotes ? `<button type="button" data-jump="pl-notes">${picks.length ? `精選心得 <small>${picks.length}</small>` : '我的身影'}</button>` : ''}${sets.length && picks.length ? `<button type="button" data-jump="pl-me">我出現的活動 <small>${sets.length}</small></button>` : ''}<button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button></nav>`;
   const stats = `<section id="pl-stats" class="pl-sec">${secHead('打擊數據', blog.length ? '' : '個人數據還沒登錄，先用「—」表示')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${cells(blog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${cells(blog)}</div></div></div>
@@ -1835,17 +1898,23 @@ function vPlayer(seat){
       <dl class="pl-bio">${k.alias ? fact('綽號', k.alias) : ''}<div><dt>生日</dt><dd>${sec('birthday', '—')}</dd></div>${fact('投／打', p.bt)}<div><dt>守備位置</dt><dd>${pos ? (p.positions || []).map(x => `<span class="nw">${esc(x)}</span>`).join('・') : '<span class="tbd">待補</span>'}</dd></div><div><dt>座號</dt><dd>${pad2(seat)}</dd></div>${fact('我的目標', p.goal)}</dl>
       ${p.aliasWhy || p.profile ? `<div class="pl-intro">${p.aliasWhy ? `<h3 class="pl-ih">綽號由來</h3>${paras(p.aliasWhy).map(t => `<p>${rt(tokNames(t))}</p>`).join('')}` : ''}${p.profile ? `${p.aliasWhy ? '<h3 class="pl-ih">自我介紹</h3>' : ''}${paras(p.profile).map(t => `<p>${rt(tokNames(t))}</p>`).join('')}` : ''}</div>` : '<div class="pl-intro tbd-box"><p>這裡可以放一段球員介紹：老師的觀察、教練的評語，或是球員自己寫的一段話。</p></div>'}
     </section>`;
-  const notes = `<section id="pl-notes" class="pl-sec">${secHead('精選心得', '老師從聯絡簿札記和活動心得選出的文章')}
-      ${picks.length ? `<div class="rows">${picks.map(({date, href, tag, title, x}) => `<a class="row" href="${esc(href)}"><span class="row-main"><small>${fmtD(date)}${tag ? '・' + esc(tag) : ''}</small><b>${esc(title)}</b><span class="clamp">${rt(tokNames(paras(x.text).join(' ')))}</span></span><span class="row-side">讀心得 →</span></a>`).join('')}</div>`
-        : '<div class="empty"><p>還沒有精選心得。</p></div>'}
-    </section>`;
+  // 精選心得是空的：不放空白區塊，改放這位同學出現過的活動照片和比賽；什麼都沒有就整區不顯示
+  const notes = picks.length ? `<section id="pl-notes" class="pl-sec">${secHead('精選心得', '老師從聯絡簿札記和活動心得選出的文章')}
+      <div class="rows">${picks.map(({date, href, tag, title, x}) => `<a class="row" href="${esc(href)}"><span class="row-main"><small>${fmtD(date)}${tag ? '・' + esc(tag) : ''}</small><b>${esc(title)}</b><span class="clamp">${rt(tokNames(paras(x.text).join(' ')))}</span></span><span class="row-side">讀心得 →</span></a>`).join('')}</div>
+    </section>` + (sets.length ? `<section id="pl-me" class="pl-sec">${secHead('我出現的活動', '老師標記過有你在裡面的照片')}${photoSetRows(sets, seat)}</section>` : '')
+    : hasNotes ? `<section id="pl-notes" class="pl-sec">${secHead('我的身影', '在班上和球場留下的紀錄')}
+      ${sets.length ? `<h3 class="pl-sub">我出現的活動</h3>${photoSetRows(sets, seat)}` : ''}
+      ${myG.length ? `<h3 class="pl-sub">我的比賽</h3><div class="rows">${myG.slice(0, 6).map(gameLine).join('')}</div>${myG.length > 6 ? `<div class="folds" style="margin-top:12px">${fold('更多比賽', `${myG.length - 6} 場`, () => `<div class="rows">${myG.slice(6).map(gameLine).join('')}</div>`, false)}</div>` : ''}` : ''}
+    </section>` : '';
   const life = `<section id="pl-life" class="pl-sec">${secHead('生活分享', '球場和教室以外的日常，老師從聯絡簿選出')}
       ${myLife.length ? `<div class="life">${myLife.map(lifeCard).join('')}</div>`
         : '<div class="empty"><p>還沒有生活分享。</p></div>'}
     </section>`;
-  const myMs = milestones().list.filter(m => m.seat === seat);
   const msSec = `<section id="pl-ms" class="pl-sec">${secHead('個人里程碑', myMs.length ? `${myMs.length} 個` : '')}${myMs.length ? `<div class="ms-grid">${myMs.map(m => msBadge(m, false)).join('')}</div>` : '<p class="muted">還沒有個人里程碑。第一支安打、第一次登板、第一篇精選心得，都會記在這裡。</p>'}</section>`;
-  return hero + tabs + band('', stats + msSec) + (teamSec ? band('alt', teamSec) : '') + band(teamSec ? '' : 'alt', bio) + band(teamSec ? 'alt' : '', notes) + band(teamSec ? '' : 'alt', life);
+  const tlSec = tl ? `<section id="pl-tl" class="pl-sec">${secHead('我的時間軸', '心得、生活分享、比賽、里程碑，依日期串起來')}${tl}</section>` : '';
+  // 區塊依序交錯底色
+  const parts = [stats + msSec, teamSec, tlSec, bio, notes, life].filter(Boolean);
+  return hero + tabs + parts.map((x, i) => band(i % 2 ? 'alt' : '', x)).join('');
 }
 
 // ---------- 搜尋 ----------
@@ -1958,6 +2027,11 @@ function goSearch(q){
   const h = 'search=' + encodeURIComponent(q);
   if (location.hash.slice(1) === h) route(); else location.hash = h;
 }
+// 時間軸裡的生活分享：切到「生活分享」分頁
+$('#view').addEventListener('click', e => {
+  const b = e.target.closest('[data-jump-to]'); if (!b) return;
+  document.querySelector(`#view .pl-tabs [data-jump="${CSS.escape(b.dataset.jumpTo)}"]`)?.click();
+});
 // 球員個人頁的分頁：點了只顯示那一區（不靠捲動，嵌在別的頁面裡、手機上也一定有反應）；「全部」恢復整頁
 $('#view').addEventListener('click', e => {
   const b = e.target.closest('.pl-tabs [data-jump]'); if (!b) return;
