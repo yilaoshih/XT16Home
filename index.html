@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-Hant-TW"><head><meta charset=utf8><meta name="robots" content="noindex, nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>新泰16班 本壘報</title>
+<meta name="claude:search" content="一個國中班級的班刊網站，記錄同學在教室和棒球場的表現。可以看聯絡簿閱讀心得、活動照片、親職文章、比賽戰報與每位球員的個人數據頁。版面像運動報紙，紅黑配色。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="我們班的班刊：聯絡簿、閱讀心得、活動點滴、親職文章與球場表現">
 <!-- LINE／Facebook 分享卡片：網站是單頁設計，全站共用一張卡片（images/site/og.jpg，1200×630，由首頁大圖裁切） -->
@@ -224,6 +225,7 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .pl-sub{font-size:1.02rem;font-weight:900;color:var(--head);margin:26px 0 10px}
 .pl-none{color:var(--ink-2);font-weight:400;text-align:center!important;padding:18px 10px!important}
 .pl-pitch{margin-top:48px}
+.pl-pitch:first-child{margin-top:0}
 .pl-pitch .pl-box{border-top-color:var(--head)}
 .pl-foot{margin:14px 0 0;font-size:.84rem;color:var(--ink-2)}
 .pl-trophies{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
@@ -1972,21 +1974,21 @@ function vPlayer(seat){
   const sets = myPhotoSets(seat), myG = myGames(seat), myMs = milestones().list.filter(m => m.seat === seat);
   const tl = timelineHTML(seat, picks, myLife, myG, myMs, sets);
   const hasNotes = picks.length || sets.length || myG.length;
-  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button>${tl ? '<button type="button" data-jump="pl-tl">時間軸</button>' : ''}<button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button>${hasNotes ? `<button type="button" data-jump="pl-notes">${picks.length ? `精選心得 <small>${picks.length}</small>` : '我的身影'}</button>` : ''}${sets.length && picks.length ? `<button type="button" data-jump="pl-me">我出現的活動 <small>${sets.length}</small></button>` : ''}${cheersOf(seat).length ? `<button type="button" data-jump="pl-cheer">加油卡 <small>${cheersOf(seat).length}</small></button>` : ''}<button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button>${capShow() ? '<button type="button" data-jump="pl-cap">給三年後的自己</button>' : ''}</nav>`;
-  const stats = `<section id="pl-stats" class="pl-sec">${secHead('打擊數據', blog.length ? '' : '個人數據還沒登錄，先用「—」表示')}
+  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button>${tl ? '<button type="button" data-jump="pl-tl">時間軸</button>' : ''}${blog.length ? '<button type="button" data-jump="pl-stats">打擊數據</button>' : ''}${plog.length ? '<button type="button" data-jump="pl-pitch">投手數據</button>' : ''}${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button>${hasNotes ? `<button type="button" data-jump="pl-notes">${picks.length ? `精選心得 <small>${picks.length}</small>` : '我的身影'}</button>` : ''}${sets.length && picks.length ? `<button type="button" data-jump="pl-me">我出現的活動 <small>${sets.length}</small></button>` : ''}${cheersOf(seat).length ? `<button type="button" data-jump="pl-cheer">加油卡 <small>${cheersOf(seat).length}</small></button>` : ''}<button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button>${capShow() ? '<button type="button" data-jump="pl-cap">給三年後的自己</button>' : ''}</nav>`;
+  // 沒有打擊或投球紀錄的那一塊整個不顯示，等有數據再出現
+  const stats = (!blog.length ? '' : `<section id="pl-stats" class="pl-sec">${secHead('打擊數據')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${cells(blog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${cells(blog)}</div></div></div>
       <h3 class="pl-sub">最近三場</h3>${recentTable}
       ${blog.length ? `<h3 class="pl-sub">打擊率走勢</h3>${avgChart(blog)}` : ''}
       ${blog.length ? `<div class="folds" style="margin-top:18px">${fold('每場打擊紀錄', `${blog.length} 場`, () => batTable(blog, gl, '比賽'), false)}</div>` : ''}
-    </section>
-    <section id="pl-pitch" class="pl-sec pl-pitch">${secHead('投手數據', plog.length ? '' : '還沒有投球紀錄，先用「—」表示')}
+    </section>`) + (!plog.length ? '' : `<section id="pl-pitch" class="pl-sec pl-pitch">${secHead('投手數據')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${pCells(plog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${pCells(plog)}</div></div></div>
       <h3 class="pl-sub">最近三場</h3>${pRecentTable}
       ${plog.length ? `<div class="folds" style="margin-top:18px">${fold('每場投球紀錄', `${plog.length} 場`, () => pitTable(plog, gl, '比賽'), false)}</div>` : ''}
       <p class="pl-foot">防禦率以每場 ${D.site.inningsPerGame} 局計算；WHIP＝（被安打＋四壞）÷ 局數，代表平均每局讓幾位打者上壘。</p>
-    </section>`;
+    </section>`);
   const teamSec = trophies ? `<section id="pl-team" class="pl-sec">${secHead('球隊戰績', '和球隊一起打下的成績')}<ul class="pl-trophies">${trophies}</ul></section>` : '';
   const bio = `<section id="pl-bio" class="pl-sec">${secHead('球員小檔案')}
       <dl class="pl-bio">${k.alias ? fact('綽號', k.alias) : ''}<div><dt>生日</dt><dd>${sec('birthday', '—')}</dd></div>${fact('投／打', p.bt)}<div><dt>守備位置</dt><dd>${pos ? (p.positions || []).map(x => `<span class="nw">${esc(x)}</span>`).join('・') : '<span class="tbd">待補</span>'}</dd></div><div><dt>座號</dt><dd>${pad2(seat)}</dd></div>${fact('我的目標', p.goal)}</dl>
