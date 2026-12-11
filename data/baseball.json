@@ -26,6 +26,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/02.json",
+      "goal": "每場比賽都有先發、打得更遠",
+      "aliasWhy": "在國小時很多人就這樣叫我，覺得這樣叫會比較方便吧！",
+      "profile": "我的興趣是打棒球和看一些影片。我的守備位置是右外野，最近改到了左外野，這讓我有點不習慣。我在球場的目標是每場比賽都有先發和打得更遠。",
       "secret": {
         "iv": "NSroI9ef9wMCMkl4",
         "ct": "rr+RJ4+qnWD8C3C8/U+r0R5gwYiqpw2sFc1sY02kfuuZrdwmlXRaL2CpmyVOIBmCxvffqiddTPBdyfoPWIllbRi6Jx5E"
@@ -75,6 +78,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/05.json",
+      "goal": "站穩先發，成為主力球員",
+      "aliasWhy": "6號杜幫我想出來的，我覺得不錯。",
+      "profile": "大家好，我喜歡守游擊，目標幹掉11號邱啟。我想要守的守備位置是游擊手和二壘手，目標是站穩先發，成為主力球員。",
       "secret": {
         "iv": "UPY4za/DF2h1tVUR",
         "ct": "C7UnxurlyS/GNyH2iJX6Lvfq0A9GBib/2kMnTwCWPvMQttTecBxslFf7s01rfuiruSBLsNqwZwKyTbj332pW2K5abMnj"
@@ -139,6 +145,9 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/09.json",
+      "goal": "成為主力選手，打擊率 4 成以上",
+      "aliasWhy": "我的家人都是這樣叫我的。",
+      "profile": "我喜歡打棒球，我最喜歡的科目是數學，我平時喜歡聽歌。在球場上我守三壘，之後我的目標是成為主力選手，而且打擊率可以 4 成以上。",
       "secret": {
         "iv": "snQcQb83uHWiF4pO",
         "ct": "zpv96Kag6gzsDtfVtWZDLqglaPeGV7TZwVL2K/nAy/lTAoc1g8+33lzRnNbnUqbOCh7wbF8in0k6S7ZuI/PG8s81xAOH"
@@ -265,6 +274,8 @@
       ],
       "bt": "右投右打",
       "photo": "images/players/17.json",
+      "goal": "國中三年可以穩站先發",
+      "profile": "我是新泰國中的棒球隊，我的國小是中港國小。我的守備位置是左外野，我的球場目標是在國中三年可以穩站先發。",
       "secret": {
         "iv": "c7wEi858atSXxeZ0",
         "ct": "8hwWBNHpmnyyxS3Kinw80ncqX3qlX0BswIV2f5z4NY4cskU3iAMpF4aYySHq4bMWVB567zWh/ZBz76GWpr2RYNRaZ29M"
@@ -1087,17 +1098,30 @@
   "tournaments": [
     {
       "name": "115 學年度新北市國中棒球運動聯賽（軟式組）",
-      "seats": [1, 11, 14, 15, 21],
+      "seats": [
+        1,
+        11,
+        14,
+        15,
+        21
+      ],
       "result": "八強"
     },
     {
       "name": "115 年金剛盃軟式青少棒邀請賽",
-      "notSeats": [8, 21, 24],
+      "notSeats": [
+        8,
+        21,
+        24
+      ],
       "result": "亞軍"
     },
     {
       "name": "2026 第 18 屆陽明山盃棒球錦標賽（青少棒組）",
-      "seats": [1, 11],
+      "seats": [
+        1,
+        11
+      ],
       "result": "預賽淘汰"
     }
   ],

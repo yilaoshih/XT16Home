@@ -8,7 +8,8 @@
   {
     "seat": 2,
     "nickname": "江",
-    "bm": 11
+    "bm": 11,
+    "alias": "江睿"
   },
   {
     "seat": 3,
@@ -25,7 +26,8 @@
   {
     "seat": 5,
     "nickname": "李楊",
-    "bm": 2
+    "bm": 2,
+    "alias": "西洋棋"
   },
   {
     "seat": 6,
@@ -48,7 +50,8 @@
   {
     "seat": 9,
     "nickname": "林葦",
-    "bm": 4
+    "bm": 4,
+    "alias": "葦葦"
   },
   {
     "seat": 10,
