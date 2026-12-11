@@ -195,6 +195,18 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .tl-d{font-family:var(--f-num);font-weight:600;color:var(--head);padding-top:2px}
 .tl-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
 .tl-t{line-height:1.6}
+.cap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 24px;border-top:6px solid var(--sun)}
+.cap-env{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--sun-soft);color:var(--sun-ink)}
+.cap-env .ico{width:36px;height:36px}
+.cap.sealed .cap-env{background:var(--berry-soft);color:var(--btn)}
+.cap.none{border-top-color:var(--rule)}
+.cap.none .cap-env{background:var(--band);color:var(--ink-2)}
+.cap-b p{margin:0 0 4px}
+.cap-n{display:flex;align-items:baseline;gap:8px}
+.cap-n b{font-family:var(--f-num);font-size:2.4rem;line-height:1.1;color:var(--btn)}
+.cap-text{margin-top:8px}
+.cap-text p{margin:0 0 .9em;line-height:2}
+@media (max-width:560px){.cap{grid-template-columns:1fr;text-align:left}}
 .pl-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .pl-box{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;border-top:4px solid var(--berry)}
 .pl-box h3{margin:0 0 10px;font-family:var(--f-num);font-size:1rem;font-weight:600;color:var(--head);letter-spacing:.04em}
@@ -1081,6 +1093,8 @@ async function load(){
   const names = ['site','students','reading','activities','baseball','parents'];
   // 生活分享（選填檔，沒有也不影響其他頁）
   const lifeP = fetch('data/life.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []).catch(() => []);
+  // 給三年後的自己（選填檔）
+  const capP = fetch('data/capsule.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const got = await Promise.all(names.map(n => fetch(`data/${n}.json`, {cache:'no-cache'}).then(r => {
     if (!r.ok) throw new Error(`data/${n}.json（${r.status}）`); return r.json();
   })));
@@ -1092,6 +1106,7 @@ async function load(){
   D.activities.sort(byDateDesc);
   D.parents.sort(byDateDesc);
   D.life = (await lifeP).sort(byDateDesc);
+  D.capsule = await capP;
 }
 
 function chrome(){
@@ -1734,6 +1749,32 @@ async function hydrateSecrets(){
     if (v){ el.textContent = v; el.classList.remove('tbd'); }
   }
 }
+// ---------- 給三年後的自己 ----------
+// data/capsule.json → {open（開封日，預設畢業日）, letters{座號: {sealed（封存日）, iv, ct}}}
+// 信用和全名、生日同一把金鑰加密（AES-GCM），資料檔裡沒有明文；開封日之前網站不會去解開，只顯示封好的信和倒數。
+const capOpen = () => D.capsule?.open || gradDate();
+const capOf = seat => D.capsule?.letters?.[String(+seat)];
+async function openLetter(seat){
+  const c = capOf(seat), raw = keyOf(seat);
+  if (!c || !raw || todayStr() < capOpen()) return null;
+  try {
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(c.iv)}, key, b64(c.ct))));
+  } catch (e) { return null; }
+}
+function capsuleHTML(seat){
+  const c = capOf(seat), open = capOpen(), now = todayStr(), left = daysBetween(now, open);
+  const env = (cls, inner) => `<div class="cap ${cls}"><div class="cap-env" aria-hidden="true">${icon('letter')}</div><div class="cap-b">${inner}</div></div>`;
+  if (!c) return env('none', `<p><b>這封信還沒收進來。</b></p><p class="muted">每位同學都會寫一封給三年後自己的信，老師收齊後會封存在這裡，${fmtD(open)} 畢業那天自動打開。</p>`);
+  if (now < open) return env('sealed', `<p class="cap-n"><b>${left}</b><span>天後開封</span></p><p>這封信在 ${fmtD(c.sealed || open)} 封存，${fmtD(open)} 畢業那天會自動打開。</p><p class="muted">在那之前，網站不會打開這封信。</p>`);
+  return env('opened', `<p class="muted">${fmtD(c.sealed || open)} 寫給今天的自己</p><div class="cap-text" data-cap="${+seat}"><p class="muted">打開信封中…</p></div>`);
+}
+async function hydrateCapsules(){
+  for (const el of document.querySelectorAll('#view [data-cap]')){
+    const v = await openLetter(+el.dataset.cap);
+    el.innerHTML = v ? `${v.title ? `<h3>${esc(v.title)}</h3>` : ''}${paras(tokNames(v.text)).map(t => `<p>${rt(t)}</p>`).join('')}` : '<p class="muted">信打不開，請重新輸入密碼再試一次。</p>';
+  }
+}
 const tryUnlock = async (seat, pw) => (await unlockMany([+seat], pw)).length > 0;
 async function hydratePhotos(){
   for (const img of document.querySelectorAll('#view img[data-enc]')){
@@ -1878,7 +1919,7 @@ function vPlayer(seat){
   const sets = myPhotoSets(seat), myG = myGames(seat), myMs = milestones().list.filter(m => m.seat === seat);
   const tl = timelineHTML(seat, picks, myLife, myG, myMs, sets);
   const hasNotes = picks.length || sets.length || myG.length;
-  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button>${tl ? '<button type="button" data-jump="pl-tl">時間軸</button>' : ''}<button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button>${hasNotes ? `<button type="button" data-jump="pl-notes">${picks.length ? `精選心得 <small>${picks.length}</small>` : '我的身影'}</button>` : ''}${sets.length && picks.length ? `<button type="button" data-jump="pl-me">我出現的活動 <small>${sets.length}</small></button>` : ''}<button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button></nav>`;
+  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button>${tl ? '<button type="button" data-jump="pl-tl">時間軸</button>' : ''}<button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button>${hasNotes ? `<button type="button" data-jump="pl-notes">${picks.length ? `精選心得 <small>${picks.length}</small>` : '我的身影'}</button>` : ''}${sets.length && picks.length ? `<button type="button" data-jump="pl-me">我出現的活動 <small>${sets.length}</small></button>` : ''}<button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button><button type="button" data-jump="pl-cap">給三年後的自己</button></nav>`;
   const stats = `<section id="pl-stats" class="pl-sec">${secHead('打擊數據', blog.length ? '' : '個人數據還沒登錄，先用「—」表示')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${cells(blog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${cells(blog)}</div></div></div>
@@ -1913,7 +1954,8 @@ function vPlayer(seat){
   const msSec = `<section id="pl-ms" class="pl-sec">${secHead('個人里程碑', myMs.length ? `${myMs.length} 個` : '')}${myMs.length ? `<div class="ms-grid">${myMs.map(m => msBadge(m, false)).join('')}</div>` : '<p class="muted">還沒有個人里程碑。第一支安打、第一次登板、第一篇精選心得，都會記在這裡。</p>'}</section>`;
   const tlSec = tl ? `<section id="pl-tl" class="pl-sec">${secHead('我的時間軸', '心得、生活分享、比賽、里程碑，依日期串起來')}${tl}</section>` : '';
   // 區塊依序交錯底色
-  const parts = [stats + msSec, teamSec, tlSec, bio, notes, life].filter(Boolean);
+  const capSec = `<section id="pl-cap" class="pl-sec">${secHead('給三年後的自己', `${fmtD(capOpen())} 畢業那天開封`)}${capsuleHTML(seat)}</section>`;
+  const parts = [stats + msSec, teamSec, tlSec, bio, notes, life, capSec].filter(Boolean);
   return hero + tabs + parts.map((x, i) => band(i % 2 ? 'alt' : '', x)).join('');
 }
 
@@ -2140,6 +2182,7 @@ function route(){
   hydratePhotos();
   hydrateSecrets();
   hydrateBirthdays();
+  hydrateCapsules();
   lastHash = h;
 }
 // ---------- photo viewer ----------
