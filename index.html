@@ -1751,8 +1751,10 @@ async function hydrateSecrets(){
 }
 // ---------- 給三年後的自己 ----------
 // data/capsule.json → {open（開封日，預設畢業日）, letters{座號: {sealed（封存日）, iv, ct}}}
-// 信用和全名、生日同一把金鑰加密（AES-GCM），資料檔裡沒有明文；開封日之前網站不會去解開，只顯示封好的信和倒數。
+// 信用和全名、生日同一把金鑰加密（AES-GCM），資料檔裡沒有明文；畢業前一天才出現（封好的信），開封日才解開。
 const capOpen = () => D.capsule?.open || gradDate();
+// 平常整區不顯示；畢業典禮前一天才出現（capsule.json 的 show 可以改出現的日期）
+const capShow = () => todayStr() >= (D.capsule?.show || addDays(capOpen(), -1));
 const capOf = seat => D.capsule?.letters?.[String(+seat)];
 async function openLetter(seat){
   const c = capOf(seat), raw = keyOf(seat);
@@ -1766,7 +1768,7 @@ function capsuleHTML(seat){
   const c = capOf(seat), open = capOpen(), now = todayStr(), left = daysBetween(now, open);
   const env = (cls, inner) => `<div class="cap ${cls}"><div class="cap-env" aria-hidden="true">${icon('letter')}</div><div class="cap-b">${inner}</div></div>`;
   if (!c) return env('none', `<p><b>這封信還沒收進來。</b></p><p class="muted">每位同學都會寫一封給三年後自己的信，老師收齊後會封存在這裡，${fmtD(open)} 畢業那天自動打開。</p>`);
-  if (now < open) return env('sealed', `<p class="cap-n"><b>${left}</b><span>天後開封</span></p><p>這封信在 ${fmtD(c.sealed || open)} 封存，${fmtD(open)} 畢業那天會自動打開。</p><p class="muted">在那之前，網站不會打開這封信。</p>`);
+  if (now < open) return env('sealed', `<p class="cap-n"><b>${left === 1 ? '明天' : left}</b><span>${left === 1 ? '畢業典禮，信就會打開' : '天後開封'}</span></p><p>這封信在 ${fmtD(c.sealed || open)} 封存，${fmtD(open)} 畢業那天會自動打開。</p><p class="muted">在那之前，網站不會打開這封信。</p>`);
   return env('opened', `<p class="muted">${fmtD(c.sealed || open)} 寫給今天的自己</p><div class="cap-text" data-cap="${+seat}"><p class="muted">打開信封中…</p></div>`);
 }
 async function hydrateCapsules(){
@@ -1919,7 +1921,7 @@ function vPlayer(seat){
   const sets = myPhotoSets(seat), myG = myGames(seat), myMs = milestones().list.filter(m => m.seat === seat);
   const tl = timelineHTML(seat, picks, myLife, myG, myMs, sets);
   const hasNotes = picks.length || sets.length || myG.length;
-  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button>${tl ? '<button type="button" data-jump="pl-tl">時間軸</button>' : ''}<button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button>${hasNotes ? `<button type="button" data-jump="pl-notes">${picks.length ? `精選心得 <small>${picks.length}</small>` : '我的身影'}</button>` : ''}${sets.length && picks.length ? `<button type="button" data-jump="pl-me">我出現的活動 <small>${sets.length}</small></button>` : ''}<button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button><button type="button" data-jump="pl-cap">給三年後的自己</button></nav>`;
+  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button>${tl ? '<button type="button" data-jump="pl-tl">時間軸</button>' : ''}<button type="button" data-jump="pl-stats">打擊數據</button><button type="button" data-jump="pl-pitch">投手數據</button>${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button>${hasNotes ? `<button type="button" data-jump="pl-notes">${picks.length ? `精選心得 <small>${picks.length}</small>` : '我的身影'}</button>` : ''}${sets.length && picks.length ? `<button type="button" data-jump="pl-me">我出現的活動 <small>${sets.length}</small></button>` : ''}<button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button>${capShow() ? '<button type="button" data-jump="pl-cap">給三年後的自己</button>' : ''}</nav>`;
   const stats = `<section id="pl-stats" class="pl-sec">${secHead('打擊數據', blog.length ? '' : '個人數據還沒登錄，先用「—」表示')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${cells(blog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${cells(blog)}</div></div></div>
@@ -1954,7 +1956,7 @@ function vPlayer(seat){
   const msSec = `<section id="pl-ms" class="pl-sec">${secHead('個人里程碑', myMs.length ? `${myMs.length} 個` : '')}${myMs.length ? `<div class="ms-grid">${myMs.map(m => msBadge(m, false)).join('')}</div>` : '<p class="muted">還沒有個人里程碑。第一支安打、第一次登板、第一篇精選心得，都會記在這裡。</p>'}</section>`;
   const tlSec = tl ? `<section id="pl-tl" class="pl-sec">${secHead('我的時間軸', '心得、生活分享、比賽、里程碑，依日期串起來')}${tl}</section>` : '';
   // 區塊依序交錯底色
-  const capSec = `<section id="pl-cap" class="pl-sec">${secHead('給三年後的自己', `${fmtD(capOpen())} 畢業那天開封`)}${capsuleHTML(seat)}</section>`;
+  const capSec = !capShow() ? '' : `<section id="pl-cap" class="pl-sec">${secHead('給三年後的自己', `${fmtD(capOpen())} 畢業那天開封`)}${capsuleHTML(seat)}</section>`;
   const parts = [stats + msSec, teamSec, tlSec, bio, notes, life, capSec].filter(Boolean);
   return hero + tabs + parts.map((x, i) => band(i % 2 ? 'alt' : '', x)).join('');
 }
