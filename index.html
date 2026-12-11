@@ -370,6 +370,7 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .note-mark{width:64px;height:64px;border-radius:8px;display:grid;place-items:center;background:var(--btn);color:#FFFFFF;transform:var(--slant)}
 .note-mark .ico{width:32px;height:32px}
 .teacher p{margin:0 0 .6em;font-size:1.1rem;line-height:1.95;max-width:36em}
+.letter-sign{text-align:right;color:var(--ink-2);margin:18px 0 0}
 .teacher .sign{font-size:.92rem;color:var(--ink-2);margin-top:8px}
 
 /* directory tiles */
@@ -1407,6 +1408,7 @@ function vReading(id, focus){
       ${r.cover && r.cover.src ? `<figure class="paper-fig"><img src="${esc(r.cover.src)}"${r.cover.thumb ? ` srcset="${esc(r.cover.thumb)} 640w, ${esc(r.cover.src)} 1376w" sizes="(max-width: 720px) 100vw, 760px"` : ''} alt="${esc(r.cover.alt || r.title)}" style="object-position:${esc(r.cover.position || '50% 50%')}"></figure>` : ''}
       <div class="prose">${paras(r.content || r.summary).map(p => `<p>${esc(p)}</p>`).join('')}</div>
       ${r.note ? `<aside class="paper-note"><p class="paper-note-h">補充說明</p>${paras(r.note).map(t => `<p>${esc(t)}</p>`).join('')}</aside>` : ''}
+      ${D.parents.filter(x => x.reading === r.id).map(x => relLink(`#letter-${esc(x.id)}`, 'letter', `搭配的親職文章・${md(x.date)}・導師寫給爸爸媽媽`, esc(x.title))).join('')}
       ${act ? relLink(`#act-${esc(act.id)}`, 'camera', `搭配的活動・${md(act.date)}・看照片與${esc(act.bodyTitle || '活動紀錄')}`, esc(act.title)) : ''}
       ${qs.length ? `<section class="think"><h3>${esc(r.questionsTitle || '思考題')}</h3>${qs.map(q => `<div class="q"><p class="q-label">${esc(q.label || '')}${q.kind ? `<span class="chip">${esc(q.kind)}</span>` : ''}</p><p>${esc(q.text)}</p></div>`).join('')}</section>` : ''}
       ${task ? `<section class="task"><h3>${esc(task.title || '寫作任務')}</h3>${task.topic ? `<p class="task-label">札記主題</p><p class="topic">『${esc(task.topic)}』</p>` : ''}${task.text ? `<p>${esc(task.text)}</p>` : ''}${task.hint ? `<p class="task-hint">${esc(task.hint)}</p>` : ''}</section>` : ''}
@@ -1430,6 +1432,13 @@ function extLink(a){
   return `<a class="ext" href="${esc(url)}" target="_blank" rel="noopener"><span class="ext-ico">${icon(vid ? 'play' : 'book')}</span><span><small>${vid ? '一起看的影片' : '一起讀的文章'}${a.source ? '・' + esc(a.source) : ''}</small><b>${esc(a.title || (vid ? '影片連結' : '文章連結'))}</b></span><span class="ext-go">${icon('out')}</span></a>`;
 }
 // article.kind = 'video' 時卡片寫「一起看的影片」、用播放圖示
+// reading：選填，填閱讀文章 id（如 r261211），文末放「搭配的閱讀札記」卡，閱讀頁也會反向連回這封信
+function letterCard(p){
+  const ext = extLink(p.article);
+  if (ext) return ext;
+  const r = p.reading && D.reading.find(x => x.id === p.reading);
+  return r ? relLink(`#read-${esc(r.id)}`, 'book', `搭配的閱讀札記・${md(r.date)}`, esc(r.title)) : '';
+}
 // body 寫法：一行一段；「* 」開頭是重點條列（全形冒號前面會變粗體小標）；「> 」開頭是引文；「## 」開頭是小標題；「[文章]」放文章連結卡
 function letterBody(p){
   const lines = String(p.body || '').split('\n').map(s => s.trim()).filter(Boolean);
@@ -1443,12 +1452,12 @@ function letterBody(p){
     if (l.startsWith('* ')){ if (quote.length) flush(); list.push(l.slice(2)); continue; }
     if (l.startsWith('> ')){ if (list.length) flush(); quote.push(l.slice(2)); continue; }
     flush();
-    if (l === '[文章]'){ out += extLink(p.article); linked = true; }
+    if (l === '[文章]'){ out += letterCard(p); linked = true; }
     else if (l.startsWith('## ')) out += `<h3 class="lt-sub">${esc(l.slice(3))}</h3>`;
     else out += `<p>${esc(l)}</p>`;
   }
   flush();
-  return out + (linked ? '' : extLink(p.article));
+  return out + (linked ? '' : letterCard(p));
 }
 function vParents(id){
   const B = banner('page', '親職文章', '導師寫給爸爸媽媽的週末信，和值得一起讀的好文章。');
@@ -1461,10 +1470,11 @@ function vParents(id){
       <div class="paper-meta"><p class="kicker">${isLatest ? '最新一篇・' : ''}${fmtD(p.date)}（${wd(p.date)}）</p>${p.series ? `<span class="chip">${esc(p.series)}</span>` : ''}${fszBtn()}</div>
       <h2 class="paper-title">${esc(p.title)}</h2>
       <div class="prose letter-body">${letterBody(p)}</div>
+      <p class="letter-sign">— ${esc(D.site.teacherSign || '導師')}</p>
     </article>`;
   const allOthers = D.parents.filter(x => x !== p), others = byTF(allOthers);
   const folds = groupBy(others, x => x.series).map(([s, list]) => fold(esc(s), `${list.length} 篇`, () => `<div class="rows">${list.map(x =>
-    `<a class="row" href="#letter-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${esc(x.summary || '')}</span></span><span class="row-side">${x.article ? (x.article.kind === 'video' ? '附影片連結' : '附文章連結') : ''}</span></a>`).join('')}</div>`)).join('');
+    `<a class="row" href="#letter-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${esc(x.summary || '')}</span></span><span class="row-side">${x.article ? (x.article.kind === 'video' ? '附影片連結' : '附文章連結') : x.reading ? '附閱讀札記' : ''}</span></a>`).join('')}</div>`)).join('');
   return B + band('', art, 'narrow')
     + (allOthers.length ? band('alt', secHead('更多分享', '依系列分類，點開就能看到每一封信') + termChips() + (others.length ? `<div class="folds">${folds}</div>` : tfEmpty('其他分享')), 'narrow') : '');
 }
