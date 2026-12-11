@@ -1177,7 +1177,15 @@ function news(){
   for (const a of D.activities) items.push({topic:'gallery', date:a.date, title:a.title, text:tokNames(a.description), href:`#act-${a.id}`, a});
   for (const p of D.parents) items.push({topic:'parents', date:p.date, title:p.title, text:p.summary, href:`#letter-${p.id}`, p});
   // 同一天：和閱讀文章搭配的活動（activities.json → reading）排在前面，首頁大圖用活動照片
-  return items.sort((x, y) => byDateDesc(x, y) || (y.a?.reading ? 1 : 0) - (x.a?.reading ? 1 : 0));
+  items.sort((x, y) => byDateDesc(x, y) || (y.a?.reading ? 1 : 0) - (x.a?.reading ? 1 : 0));
+  // 搭配閱讀文章的親職文章（parents.json → reading）緊接在那篇閱讀文章後面
+  for (const it of items.filter(x => x.p?.reading)){
+    const i = items.findIndex(x => x.r?.id === it.p.reading);
+    if (i < 0) continue;
+    items.splice(items.indexOf(it), 1);
+    items.splice(items.findIndex(x => x.r?.id === it.p.reading) + 1, 0, it);
+  }
+  return items;
 }
 const TOPIC = {baseball:['球場表現','berry'], reading:['閱讀心得','leaf'], gallery:['活動點滴','sun'], parents:['親職文章','plum']};
 function cover(it, size){
