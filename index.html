@@ -547,6 +547,15 @@ a:hover .sb,a.sb:hover{background:var(--btn-hover);box-shadow:0 0 0 2px var(--su
 .ldr-tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.5;vertical-align:middle}
 .ldr-tag.bat{background:var(--berry-soft);color:var(--link)}
 .ldr-tag.pit{background:var(--sun-soft);color:var(--sun-ink)}
+.up{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.up-i{display:grid;grid-template-columns:minmax(9.5em,auto) 1fr;gap:4px 16px;align-items:center;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 18px;border-left:6px solid var(--tone,var(--head))}
+.up-d b{display:block;font-family:var(--f-num);font-weight:600;font-size:1.05rem;color:var(--head)}
+.up-d small{color:var(--btn);font-weight:700;font-size:.85rem}
+.up-t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.up-t b{font-size:1.05rem}
+.up-t small{flex-basis:100%;color:var(--ink-2);font-size:.88rem}
+@media (max-width:560px){.up-i{grid-template-columns:1fr}}
+.ldr-cover{margin:0 0 12px;font-size:.88rem;color:var(--ink-2);background:var(--sun-soft);border-radius:8px;padding:8px 12px}
 .ldr-key{margin:0 0 10px;font-size:.85rem;color:var(--ink-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ldr h4 small{font-weight:400;color:var(--ink-2);font-size:.8rem}
 .ldr ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -1180,6 +1189,23 @@ function bdayBand(){
   const cards = list.map(s => `<a class="bd" href="#s-${pad2(s.seat)}" aria-label="${+s.seat} 號的個人頁" data-bseat="${s.seat}">${seatBadge(s.seat)}<span>${s.alias ? `<b>${esc(s.alias)}</b>` : ''}<small class="bd-day">${+s.bm} 月</small></span><span class="bd-hb">${icon('cake')}今天生日，生日快樂！</span></a>`).join('');
   return band('', `<div class="bd-head">${icon('cake')}<h2 class="sec-title">${title}</h2><small>${list.length} 位</small></div><div class="bd-row">${cards}</div>`, 'bd-wrap');
 }
+// ---------- 近期行程 ----------
+// site.json → upcoming[{date, end（選填，多天的行程）, title, type（考試／比賽／活動／家長／放假…）, note（選填）}]
+// 首頁顯示「接下來 30 天」最多 5 件；已經過去的自動隱藏（end 有寫就看 end）。只放全班性的行程，不放個人資訊。
+const UP_TONE = {'考試':'berry', '比賽':'berry', '活動':'sun', '校外教學':'sun', '家長':'plum', '放假':'leaf'};
+function upcomingList(days = 30){
+  const now = todayStr(), until = addDays(now, days);
+  return (D.site.upcoming || []).filter(x => x && x.date && x.title && (x.end || x.date) >= now && x.date <= until)
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+}
+function upBand(){
+  const list = upcomingList();
+  if (!list.length) return '';
+  const now = todayStr();
+  const when = x => { if (x.date <= now) return x.end && x.end > now ? '進行中' : '今天'; const n = daysBetween(now, x.date); return n === 1 ? '明天' : `${n} 天後`; };
+  const span = x => x.end && x.end !== x.date ? `${md(x.date)}（${wd(x.date)}）～${md(x.end)}（${wd(x.end)}）` : `${md(x.date)}（${wd(x.date)}）`;
+  return band('', secHead('接下來 30 天', '全班的行程，過了就會自動收起來') + `<ul class="up">${list.map(x => `<li class="up-i t-${UP_TONE[x.type] || 'leaf'}"><span class="up-d"><b>${span(x)}</b><small>${when(x)}</small></span><span class="up-t">${x.type ? `<span class="chip">${esc(x.type)}</span>` : ''}<b>${esc(x.title)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></li>`).join('')}</ul>`);
+}
 // 解鎖過的球員：把「12 月」換成「12/5」，生日當天卡片亮起來，並照生日先後重新排列
 // （沒解鎖時只知道月份，同月份先照座號；解鎖後才知道日期，所以排序也在這裡做，不把日期公開）
 async function hydrateBirthdays(){
@@ -1288,7 +1314,7 @@ function vHome(){
   const fresh = allTerms().filter(k => { const e = termSpan(k).end; return now > e && now <= plus14(e) && dateItems().some(x => termOf(x.date) === k); }).pop();
   const flash = fresh ? band('', `<a class="tflash" href="#term-${esc(fresh)}">${icon('cal')}<span>${esc(termName(fresh))}回顧出爐了！一起看看這學期的活動、心得和比賽</span>${icon('go')}</a>`) : '';
   return banner('home', s.paperName ? `<span class="b-class">${esc(s.classTag || '')}</span>${esc(s.paperName)}` : esc(s.className), esc(s.subtitle || ''), s.motto ? `<span class="motto">${mottoHTML(s.motto)}</span>` : '')
-    + flash + bdayBand() + band('', secHead('最新消息', '新的內容會放在最上面') + latest + (rest.length ? `<div class="cards">${rest.slice(0, 3).map(card).join('')}</div>` : ''))
+    + flash + upBand() + bdayBand() + band('', secHead('最新消息', '新的內容會放在最上面') + latest + (rest.length ? `<div class="cards">${rest.slice(0, 3).map(card).join('')}</div>` : ''))
     + msBand()
     + (s.teacherNote ? band('warm', `<div class="note-mark">${icon('pen')}</div><div class="teacher">${secHead('導師的話')}${paras(s.teacherNote).map(p => `<p>${esc(p)}</p>`).join('')}<p class="sign">— ${esc(s.teacherSign || '導師')}</p></div>`, 'note-wrap') : '')
     + band('', secHead('班刊目錄') + `<div class="tiles">${tiles.map(([h, ic, tone, t, d, c]) => `<a class="tile t-${tone}" href="${h}"><span class="tile-ico">${icon(ic)}</span><b>${t}</b><span>${d}</span><small>${c}</small></a>`).join('')}</div>`);
@@ -1505,7 +1531,10 @@ function leadersHTML(){
     {kind:'pit', name:'WHIP', note:`至少 ${minIP} 局`, rows: P.filter(x => x.t.outs >= minOuts).sort((a, b) => whipN(a.t) - whipN(b.t) || b.t.outs - a.t.outs).slice(0, 3).map(x => [x.seat, whipN(x.t).toFixed(2)])},
       ];
   const KIND = {bat:'野手', pit:'投手'};
-  return `<p class="ldr-key"><span class="ldr-tag bat">野手</span>打擊、跑壘排行　<span class="ldr-tag pit">投手</span>投球排行</p>
+  // 有個人數據的場次：避免家長以為沒上榜＝沒上場
+  const withData = games.filter(g => (g.batting || []).length || (g.pitching || []).length).length;
+  const cover = withData < games.length ? `<p class="ldr-cover">目前 ${games.length} 場比賽中，只有 ${withData} 場有個人數據，排行榜只算這 ${withData} 場；沒有上榜不代表沒有上場。</p>` : '';
+  return cover + `<p class="ldr-key"><span class="ldr-tag bat">野手</span>打擊、跑壘排行　<span class="ldr-tag pit">投手</span>投球排行</p>
   <div class="leaders">${boards.map(b => `<div class="ldr ${b.kind}"><h4><span class="ldr-name"><span class="ldr-tag ${b.kind}">${KIND[b.kind]}</span>${b.name}</span>${b.note ? `<small>${b.note}</small>` : ''}</h4>
     ${b.rows.length ? `<ol>${b.rows.map(([seat, v], i) => `<li><span class="rk">${i+1}</span><a href="#s-${pad2(seat)}" aria-label="${+seat} 號的個人頁">${plLabel(seat)}</a><span class="v">${v}</span></li>`).join('')}</ol>` : '<p class="muted" style="margin:0;font-size:.85rem">還沒有人達到門檻</p>'}</div>`).join('')}</div>`;
 }
