@@ -683,5 +683,52 @@
     "related": [
       "a261002"
     ]
+  },
+  {
+    "id": "a261214",
+    "date": "2026-12-14",
+    "type": "校園活動",
+    "title": "新泰馬拉松開跑！",
+    "description": "12 月 14 日，新泰馬拉松開跑！全校同學一起走出教室，在操場跑道上一圈一圈地跑，每一圈都會累積下來。有人衝在前頭，有人邊走邊聊，看到鏡頭還不忘比 YA、揮手，陰陰的天氣也擋不住大家的好心情。",
+    "highlights": [],
+    "cover": {
+      "src": "images/a261214/cover.jpg",
+      "thumb": "images/a261214/cover-s.jpg",
+      "alt": "在場邊集合時看到鏡頭，比 YA、揮手全都來",
+      "position": "50% 35%"
+    },
+    "photos": [
+      {
+        "src": "images/a261214/01.jpg",
+        "thumb": "images/a261214/01-s.jpg",
+        "caption": "跟著隊伍沿著跑道出發，老師站在彎道旁看大家跑"
+      },
+      {
+        "src": "images/a261214/02.jpg",
+        "thumb": "images/a261214/02-s.jpg",
+        "caption": "前面的同學已經跑起來，後面的還在邊走邊聊"
+      },
+      {
+        "src": "images/a261214/03.jpg",
+        "thumb": "images/a261214/03-s.jpg",
+        "caption": "邊走邊回頭看鏡頭，笑得好開心"
+      },
+      {
+        "src": "images/a261214/04.jpg",
+        "thumb": "images/a261214/04-s.jpg",
+        "caption": "在場邊集合時看到鏡頭，比 YA、揮手全都來"
+      },
+      {
+        "src": "images/a261214/05.jpg",
+        "thumb": "images/a261214/05-s.jpg",
+        "caption": "從樓上往下看：有人衝、有人揮手、有人慢慢走"
+      },
+      {
+        "src": "images/a261214/06.jpg",
+        "thumb": "images/a261214/06-s.jpg",
+        "caption": "從高處俯瞰，整圈跑道都是新泰的同學"
+      }
+    ],
+    "albumUrl": ""
   }
 ]
