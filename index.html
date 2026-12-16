@@ -1179,7 +1179,9 @@ function news(){
   for (const a of D.activities) items.push({topic:'gallery', date:a.date, title:a.title, text:tokNames(a.description), href:`#act-${a.id}`, a});
   for (const p of D.parents) items.push({topic:'parents', date:p.date, title:p.title, text:p.summary, href:`#letter-${p.id}`, p});
   // 同一天：和閱讀文章搭配的活動（activities.json → reading）排在前面，首頁大圖用活動照片
-  items.sort((x, y) => byDateDesc(x, y) || (y.a?.reading ? 1 : 0) - (x.a?.reading ? 1 : 0));
+  // 活動有 readingFirst: true 時相反：閱讀文章排在前面（例如活動還沒舉行、照片還沒來）
+  const actFirst = it => it.a?.reading && !it.a.readingFirst ? 1 : 0;
+  items.sort((x, y) => byDateDesc(x, y) || actFirst(y) - actFirst(x));
   // 搭配閱讀文章的親職文章（parents.json → reading）緊接在那篇閱讀文章後面
   for (const it of items.filter(x => x.p?.reading)){
     const i = items.findIndex(x => x.r?.id === it.p.reading);
