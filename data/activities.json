@@ -736,8 +736,66 @@
     "date": "2026-12-18",
     "type": "校園活動",
     "title": "讀報挑戰賽",
-    "description": "12 月 18 日（週五），全班參加讀報挑戰賽。這週的閱讀文章剛好也在談閱讀：軟銀鷹的柳田悠岐帶學弟練球，只開了一個條件——「每天只要讀一頁就好」。比賽當天的照片，活動後會補上。",
+    "description": "12 月 18 日（週五），全班參加 115 學年度讀報挑戰賽。各班用視訊連線一起比賽，大家攤開報紙、盯著螢幕上的題目作答，題目從英文短文到 NBA 新聞都有。這週的閱讀文章剛好也在談閱讀：軟銀鷹的柳田悠岐帶學弟練球，只開了一個條件——「每天只要讀一頁就好」。",
     "highlights": [],
+    "cover": {
+      "src": "images/a261218/cover.jpg",
+      "thumb": "images/a261218/cover-s.jpg",
+      "alt": "同學在教室前方舉起雙手歡呼，背後螢幕是讀報挑戰賽的題目",
+      "position": "50% 40%"
+    },
+    "photos": [
+      {
+        "src": "images/a261218/01.jpg",
+        "thumb": "images/a261218/01-s.jpg",
+        "caption": "報紙攤在桌上，全班看著前方的螢幕，等挑戰賽開始"
+      },
+      {
+        "src": "images/a261218/02.jpg",
+        "thumb": "images/a261218/02-s.jpg",
+        "caption": "螢幕上出現「115學年度讀報挑戰賽」，各班用視訊連線一起比賽"
+      },
+      {
+        "src": "images/a261218/03.jpg",
+        "thumb": "images/a261218/03-s.jpg",
+        "caption": "英文題來了：根據〈Lunches Around the World〉，哪一個敘述是對的？"
+      },
+      {
+        "src": "images/a261218/04.jpg",
+        "thumb": "images/a261218/04-s.jpg",
+        "caption": "從教室側邊看過去，大家抬頭盯著螢幕，桌上都是今天的報紙"
+      },
+      {
+        "src": "images/a261218/05.jpg",
+        "thumb": "images/a261218/05-s.jpg",
+        "caption": "一邊翻報紙找線索，一邊看螢幕上的題目"
+      },
+      {
+        "src": "images/a261218/06.jpg",
+        "thumb": "images/a261218/06-s.jpg",
+        "caption": "答完一題，有人笑成一團"
+      },
+      {
+        "src": "images/a261218/07.jpg",
+        "thumb": "images/a261218/07-s.jpg",
+        "caption": "有人乾脆站起來，盯著螢幕上的題目"
+      },
+      {
+        "src": "images/a261218/08.jpg",
+        "thumb": "images/a261218/08-s.jpg",
+        "caption": "每題結束都會公布排行榜，大家緊盯著分數"
+      },
+      {
+        "src": "images/a261218/09.jpg",
+        "thumb": "images/a261218/09-s.jpg",
+        "caption": "NBA 題：哪一隊延續上季氣勢、力求衛冕冠軍？"
+      },
+      {
+        "src": "images/a261218/10.jpg",
+        "thumb": "images/a261218/10-s.jpg",
+        "caption": "在教室前面舉起雙手歡呼"
+      }
+    ],
     "albumUrl": "",
     "reading": "r261218",
     "readingFirst": true
