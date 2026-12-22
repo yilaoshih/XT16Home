@@ -799,5 +799,40 @@
     "albumUrl": "",
     "reading": "r261218",
     "readingFirst": true
+  },
+  {
+    "id": "a261222",
+    "date": "2026-12-22",
+    "type": "班級活動",
+    "title": "2 號江睿媽媽送點心",
+    "description": "謝謝2號江的媽媽，送來草莓三明治請全班吃！切面露出一顆顆鮮紅的草莓，大家拿到後紛紛舉得高高的，開心地秀給鏡頭看。冬天的教室裡，多了一份甜甜的心意。",
+    "highlights": [],
+    "cover": {
+      "src": "images/a261222/cover.jpg",
+      "thumb": "images/a261222/cover-s.jpg",
+      "alt": "全班在教室裡舉起草莓三明治",
+      "position": "50% 60%"
+    },
+    "photos": [
+      {
+        "src": "images/a261222/01.jpg",
+        "thumb": "images/a261222/01-s.jpg",
+        "caption": "草莓三明治到手，大家舉起來一起合照"
+      },
+      {
+        "src": "images/a261222/02.jpg",
+        "thumb": "images/a261222/02-s.jpg",
+        "caption": "今天的點心：夾著整排草莓的三明治"
+      }
+    ],
+    "videos": [
+      {
+        "src": "images/a261222/video.mp4",
+        "poster": "images/a261222/video-poster.jpg",
+        "caption": "大家舉起草莓三明治，秀給鏡頭看",
+        "duration": "0:05"
+      }
+    ],
+    "albumUrl": ""
   }
 ]
