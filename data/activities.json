@@ -840,9 +840,61 @@
     "date": "2026-12-23",
     "type": "班級活動",
     "title": "公民公開課",
-    "description": "",
+    "description": "這堂公民課是公開課，有許多老師來到教室觀課，主題是「學生自治是許願池嗎？」。大家先用 Kahoot 複習班會怎麼開、提案和動議有什麼不同，再一起用平板討論校園裡的問題，想想學生自己可以做些什麼。",
     "highlights": [],
-    "photos": [],
+    "cover": {
+      "src": "images/a261223/cover.jpg",
+      "thumb": "images/a261223/cover-s.jpg",
+      "alt": "四位同學圍著平板討論，觀課老師站在後面看",
+      "position": "50% 60%"
+    },
+    "photos": [
+      {
+        "src": "images/a261223/01.jpg",
+        "thumb": "images/a261223/01-s.jpg",
+        "caption": "老師介紹這堂課的主題：學生自治是許願池嗎？"
+      },
+      {
+        "src": "images/a261223/02.jpg",
+        "thumb": "images/a261223/02-s.jpg",
+        "caption": "用平板玩 Kahoot，第一題就考學生自治的實施步驟"
+      },
+      {
+        "src": "images/a261223/03.jpg",
+        "thumb": "images/a261223/03-s.jpg",
+        "caption": "「提案」和「動議」差在哪裡？老師比手畫腳說給大家聽"
+      },
+      {
+        "src": "images/a261223/04.jpg",
+        "thumb": "images/a261223/04-s.jpg",
+        "caption": "實作任務開始：寫下想法、抄回講義，再上傳到班級提案牆"
+      },
+      {
+        "src": "images/a261223/05.jpg",
+        "thumb": "images/a261223/05-s.jpg",
+        "caption": "兩個人一起看平板，討論要怎麼回答"
+      },
+      {
+        "src": "images/a261223/06.jpg",
+        "thumb": "images/a261223/06-s.jpg",
+        "caption": "這一題有點難，抱著頭想一想"
+      },
+      {
+        "src": "images/a261223/07.jpg",
+        "thumb": "images/a261223/07-s.jpg",
+        "caption": "四個人圍在一起討論，觀課老師也在後面看"
+      },
+      {
+        "src": "images/a261223/08.jpg",
+        "thumb": "images/a261223/08-s.jpg",
+        "caption": "老師走到同學身邊，陪大家一起想"
+      },
+      {
+        "src": "images/a261223/09.jpg",
+        "thumb": "images/a261223/09-s.jpg",
+        "caption": "最後的反思：遇到校園問題，學生自己可以做什麼？"
+      }
+    ],
     "albumUrl": "",
     "reflections": [
       {
