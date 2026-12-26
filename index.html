@@ -204,6 +204,26 @@ mark{background:var(--sun-soft);color:inherit;border-radius:3px;padding:0 1px;bo
 .cheer-body p{margin:0 0 .6em;line-height:1.9}
 .cheer-from{margin:6px 0 0;text-align:right;font-size:.88rem;color:var(--ink-2)}
 @media (prefers-reduced-motion: reduce){.cheer{transform:none!important}}
+/* 段考軌跡（個人頁，另外上鎖） */
+.ex-lock,.ex-pf{max-width:460px;margin:0 auto;padding:24px;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);border-top:4px solid var(--berry);text-align:center}
+.ex-lock h3,.ex-pf h3{font-family:var(--f-head);font-weight:900;font-size:1.2rem;color:var(--head);margin:0 0 4px}
+.ex-lock p,.ex-pf p{margin:0;color:var(--ink-2);font-size:.95rem}
+.ex-f{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.ex-f input{flex:1 1 180px;min-width:0;height:46px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--page);color:var(--head);font:inherit}
+.ex-f input:focus-visible{outline:2px solid var(--berry);outline-offset:1px}
+.ex-lock .ex-msg,.ex-pf .ex-msg{color:var(--alert);font-weight:700;margin-top:10px;min-height:1.6em}
+.ex-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ex-bar label,.ex-row label{color:var(--ink-2);font-size:.9rem}
+.ex-b,.ex-s{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--head);cursor:pointer}
+.ex-b[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.ex-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ex-g>*{min-width:0}.ex-full{grid-column:1/-1}
+.ex-g .muted{font-size:.88rem;margin:0}
+.ex-top{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end}.ex-big{font-family:var(--f-num);font-size:3.2rem;font-weight:700;line-height:1.1;color:var(--head)}.ex-top b{color:var(--head);font-size:1.15rem}
+.ex-g svg{display:block;width:100%;height:auto;margin-top:8px}.ex-g svg text{fill:var(--ink-2);font-size:13px;font-family:var(--f-body)}.ex-g svg text.b{fill:var(--head);font-weight:700}
+.ex-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.ex-t{overflow-x:auto}.ex-t table{width:100%;border-collapse:separate;border-spacing:2px;font-variant-numeric:tabular-nums;font-size:.93rem}.ex-t th,.ex-t td{padding:8px 3px;text-align:center;white-space:nowrap}.ex-t th{font-weight:500;color:var(--ink-2)}.ex-t .m{color:var(--ink-2);font-size:.85rem}
+.ex-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:.85rem;color:var(--ink-2)}.ex-key i{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-2px;border:1px solid var(--rule)}
+@media (max-width:720px){.ex-g{grid-template-columns:minmax(0,1fr)}}
 .cap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 24px;border-top:6px solid var(--sun)}
 .cap-env{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--sun-soft);color:var(--sun-ink)}
 .cap-env .ico{width:36px;height:36px}
@@ -1825,6 +1845,92 @@ async function hydrateCheers(){
     el.querySelector('.cheer-body').innerHTML = v ? `${v.prompt ? `<p class="cheer-q">${esc(v.prompt)}</p>` : ''}${paras(tokNames(v.text)).map(t => `<p>${rt(t)}</p>`).join('')}` : '<p class="muted">打不開，請重新輸入密碼再試一次。</p>';
   }
 }
+// ---------- 段考軌跡 ----------
+// 成績和段考密碼都不在網站裡：放在老師的 Google 試算表，由 site.json 的 examApi（Apps Script）核對密碼後只回傳本人的成績。
+// 打開後只記在記憶體；換頁、重新整理或按「鎖上」就要重新輸入。examApi 沒填時整區不顯示。
+const EX_S = ['國文','英語','數學','自然','社會'], EX_B = ['未滿 40','40–49','50–59','60–69','70–79','80–89','90 以上'];
+let EX = null, EX_RO = null;  // EX＝{seat, pw, r（回傳的成績）, e 第幾次, sub 科目, cmp 雷達圖比較, all 全校或班上}
+const exSec = seat => `<section id="pl-exam" class="pl-sec">${secHead('段考軌跡', '和自己的上一次比，也看看離目標多遠')}<div id="ex" data-seat="${+seat}"></div></section>`;
+async function exCall(o){
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
+  try { const r = await fetch(D.site.examApi, {method:'POST', body:JSON.stringify(o), signal:ac.signal}); return await r.json(); }
+  catch (e) { return {ok:false, msg:'現在連不到成績資料，請檢查網路後再試一次。'}; }
+  finally { clearTimeout(t); }
+}
+const exLock = seat => `<form class="ex-lock" data-seat="${+seat}"><div class="lock-ico">${icon('lock')}</div><h3>輸入段考密碼</h3><p>這是老師發給你的個人密碼，和打開個人頁的密碼不同。</p>
+  <div class="ex-f"><input type="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="段考密碼" required><button class="btn" type="submit">打開</button></div><p class="ex-msg" role="status"></p></form>`;
+const exNum = v => typeof v === 'number' && isFinite(v);
+const exR = v => Math.round(v * 10) / 10, exSg = d => (exR(d) > 0 ? '+' : exR(d) < 0 ? '−' : '±') + Math.abs(exR(d));
+const exSum = a => a.filter(exNum).reduce((x, y) => x + y, 0);
+const exAvg = m => m && m.slice(0, 5).every(exNum) ? exSum(m) / 5 : null;  // 和成績單相同：（五科＋作文級分）÷ 5
+const exBi = v => Math.max(0, Math.min(6, Math.floor(v / 10) - 3));
+const exTx = (x, y, t, a = 'middle', c = '') => `<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${t}</text>`;
+const exSvg = (w, h, s, l) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(l)}">${s}</svg>`;
+const exKey = a => `<p class="ex-key">${a.map(([c, t]) => `<span>${c ? `<i style="${c}"></i>` : ''}${t}</span>`).join('')}</p>`;
+const EX_R = 'var(--berry)', EX_G = 'var(--loss)', EX_L = 'var(--rule)';
+function exLine(W){
+  const X0 = EX.r.exams, goals = EX.r.goals, names = [...X0.map(x => x.name), ...goals.map(g => g.name).filter(n => !X0.some(x => x.name === n))], n = names.length;
+  const me = names.map((_, i) => exAvg(X0[i]?.me)), cl = names.map((_, i) => X0[i]?.avg[5] ?? null), go = names.map(m => { const g = goals.find(x => x.name === m); return g && exNum(g.v[5]) ? exR(g.v[5] / 5) : null; });
+  const lo = Math.min(20, Math.floor(Math.min(...[...me, ...cl, ...go].filter(exNum)) / 20) * 20);
+  const Y = v => 204 - (v - lo) * 184 / (100 - lo), X = i => n < 2 ? W / 2 : 70 + i * (W - 140) / (n - 1);
+  const path = (a, c, w, d = '') => names.map((_, i) => i && exNum(a[i]) && exNum(a[i-1]) ? `<line x1="${X(i-1)}" y1="${Y(a[i-1])}" x2="${X(i)}" y2="${Y(a[i])}" stroke="${c}" stroke-width="${w}" ${d}/>` : '').join('');
+  let s = ''; for (let v = lo; v <= 100; v += 20) s += `<line x1="38" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="${EX_L}"/>` + exTx(32, Y(v) + 4, v, 'end');
+  s += path(go, 'var(--head)', 2, 'stroke-dasharray="7 5"') + path(cl, EX_G, 2) + path(me, EX_R, 3);
+  names.forEach((m, i) => {
+    if (exNum(go[i])) s += `<path d="M${X(i)} ${Y(go[i])-7}l7 7l-7 7l-7 -7z" fill="var(--card)" stroke="var(--head)" stroke-width="2"><title>${esc(m)} 目標 ${go[i]}</title></path>` + (!exNum(me[i]) || Math.abs(go[i] - me[i]) > 7 ? exTx(X(i), Y(go[i]) - 13, '目標 ' + go[i], 'middle', 'b') : '');
+    if (exNum(cl[i])) s += `<circle cx="${X(i)}" cy="${Y(cl[i])}" r="4" fill="${EX_G}"><title>${esc(m)} 班平均 ${cl[i]}</title></circle>`;
+    if (exNum(me[i])) s += `<circle cx="${X(i)}" cy="${Y(me[i])}" r="${i === EX.e ? 8 : 5}" fill="${EX_R}" stroke="var(--card)" stroke-width="2"><title>${esc(m)} 本人 ${exR(me[i])}</title></circle>`;
+    s += exTx(X(i), 232, esc(m) + (i >= X0.length ? '（下次）' : ''), 'middle', i === EX.e ? 'b' : '');
+  });
+  return exSvg(W, 240, s, '總平均、班平均與目標') + exKey([['background:' + EX_R, '本人'], ['background:' + EX_G, '班平均'], ['', '虛線和菱形是目標（目標總分除以 5）']]) + '<p class="muted">總平均的算法和成績單相同：五科加作文級分，再除以 5。</p>';
+}
+function exDiff(a, b){
+  const d = EX_S.map((_, j) => exNum(a.me?.[j]) && exNum(b.me?.[j]) ? b.me[j] - a.me[j] : null), mx = Math.max(1, ...d.filter(exNum).map(Math.abs)), k = Math.min(8, 95 / mx);
+  return exSvg(400, 236, exTx(396, 16, '班平均', 'end') + `<line x1="185" x2="185" y1="24" y2="230" stroke="${EX_G}"/>` + EX_S.map((x, j) => {
+    const y = 30 + j * 41, v = d[j], w = Math.abs(v || 0) * k;
+    return exTx(4, y + 19, x, 'start', 'b') + (v === null ? exTx(196, y + 19, '沒有成績', 'start') : `<rect x="${v >= 0 ? 186 : 184 - w}" y="${y}" width="${w}" height="26" rx="3" fill="${v >= 0 ? EX_R : EX_G}"/>` + exTx(v >= 0 ? 194 + w : 176 - w, y + 19, exSg(v), v >= 0 ? 'start' : 'end', 'b')) + exTx(396, y + 19, exSg(b.avg[j] - a.avg[j]), 'end');
+  }).join(''), '各科進退步');
+}
+function exRadar(now, base){
+  const P = (j, v) => { const a = -Math.PI / 2 + j * Math.PI * .4; return [200 + Math.cos(a) * v * .95, 122 + Math.sin(a) * v * .95]; };
+  const po = (f, c, o) => `<polygon points="${EX_S.map((_, j) => P(j, f(j) || 0).join()).join(' ')}" fill="${o ? c : 'none'}" fill-opacity=".16" stroke="${c}" stroke-width="2.5"/>`;
+  return exSvg(400, 236, [25, 50, 75, 100].map(v => po(() => v, EX_L)).join('') + po(j => base[j], EX_G) + po(j => now[j], EX_R, 1) + EX_S.map((x, j) => { const [a, b] = P(j, 118); return exTx(a + (j === 1 ? 14 : j === 4 ? -14 : 0), b + 5, `${x} ${exNum(now[j]) ? now[j] : '—'}`, 'middle', 'b'); }).join(''), '五科雷達圖');
+}
+function exHist(W, H, b, label){
+  const mx = Math.max(1, ...H), bw = (W - 10) / 7, wide = W > 500;
+  return exSvg(W, 212, H.map((h, i) => { const hh = h / mx * 145, cx = 3 + i * bw + bw / 2, c = i === b ? 'b' : ''; return `<rect x="${6 + i * bw}" y="${182 - hh}" width="${bw - 6}" height="${hh}" rx="3" fill="${i === b ? EX_R : EX_G}"/>` + exTx(cx, 176 - hh, h + (wide ? ' 人' : ''), 'middle', c) + exTx(cx, 203, wide ? EX_B[i] : ['&lt;40','40','50','60','70','80','90'][i], 'middle', c); }).join(''), label);
+}
+function exDraw(){
+  const box = $('#ex'); if (!box) return;
+  const seat = +box.dataset.seat;
+  if (!EX || EX.seat !== seat){ box.innerHTML = exLock(seat); return; }
+  const {exams, goals} = EX.r;
+  if (!exams.length){ box.innerHTML = '<div class="empty"><p>還沒有段考成績。</p></div>'; return; }
+  const e = EX.e = Math.min(EX.e, exams.length - 1), x = exams[e], pv = exams[e-1], me = x.me || [], av = exAvg(x.me), pa = pv && exAvg(pv.me);
+  const W = Math.max(280, Math.min(1080, box.clientWidth - 36)), g = goals.find(t => t.name === x.name), nx = goals.find(t => !exams.some(z => z.name === t.name)), real = exSum(me.slice(0, 5));
+  const gap = g && exNum(g.v[5]) && av !== null ? g.v[5] - real : null;
+  const q = EX.sub ? EX.sub - 1 : 5, v = EX.sub ? me[q] : av, sc = !EX.sub && EX.all && x.school, H = sc ? x.school : x.band[q], bi = exNum(v) ? exBi(v) : -1;
+  const cm = EX.cmp === 'c' || !pv?.me, sel = (id, a, val) => `<select class="ex-s" id="${id}">${a.map((t, i) => `<option value="${i}"${i === val ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const pb = (k, v, t, on, off) => `<button type="button" class="ex-b" data-ex="${k}" data-v="${v}" aria-pressed="${!!on}"${off ? ' disabled' : ''}>${t}</button>`;
+  const sh = [0, 12, 26, 42, 80, 100], bg = v => { const k = v < 40 ? 0 : v < 60 ? 1 : v < 70 ? 2 : v < 80 ? 3 : v < 90 ? 4 : 5; return `background:color-mix(in srgb,var(--btn) ${sh[k]}%,var(--card));color:${k > 3 ? '#fff' : 'var(--head)'}`; };
+  const cell = v => exNum(v) ? v : '—', gr = [];
+  if (g) gr.push(['目標', g.v.map(cell)], ['實得', [...EX_S.map((_, j) => cell(me[j])), av === null ? '—' : real]], ['差距', [...EX_S.map((_, j) => [me[j], g.v[j]]), [av === null ? null : real, g.v[5]]].map(([a, b]) => !exNum(a) || !exNum(b) ? '—' : a >= b ? '<b>✓</b>' : exSg(a - b))]);
+  if (nx) gr.push([`${esc(nx.name)}目標`, nx.v.map(t => `<b>${cell(t)}</b>`)]);
+  const card = (t, inner, full) => `<div class="pl-box${full ? ' ex-full' : ''}"><h3>${t}</h3>${inner}</div>`;
+  box.innerHTML = `<div class="ex-bar"><label for="ex-e">看哪一次</label>${sel('ex-e', exams.map(t => t.name + '段考'), e)}<button type="button" class="ex-b" data-ex="pf">修改密碼</button><button type="button" class="ex-b" data-ex="out">鎖上</button></div><div id="ex-pf"></div><div class="ex-g">`
+    + card('總平均', `<div class="ex-top"><div class="ex-big">${av === null ? '—' : exR(av)}</div><div>${exNum(pa) && av !== null ? `<div>和上次比 <b>${exSg(av - pa)}</b></div>` : ''}${av !== null ? `<div>和班平均比 <b>${exSg(av - x.avg[5])}</b></div>` : ''}${gap === null ? '' : gap > 0 ? `<div>五科總分離目標差 <b>${gap}</b> 分</div>` : '<div><b>五科總分達到目標</b></div>'}</div></div>${exLine(W)}`, 1)
+    + card('和上次比，進退步幾分', pv ? '<p class="muted">右邊是班平均的變化。</p>' + exDiff(pv, x) : '<p>這是第一次段考，第二次開始才有進退步。</p>')
+    + card('五科平衡', `<div class="ex-row">${pb('cmp', 'c', '和班平均比', cm)}${pb('cmp', 'l', '和上次比', !cm, !pv?.me)}</div>${exRadar(me, cm ? x.avg : pv.me)}${exKey([['background:' + EX_R, '這一次'], ['background:' + EX_G, cm ? '班平均' : '上一次']])}`)
+    + (gr.length ? card('各科目標', `<p class="muted">✓ 是達標。</p><div class="ex-t"><table><tr><th></th>${[...EX_S, '總分'].map(t => `<th>${t}</th>`).join('')}</tr>${gr.map(([n, a]) => `<tr><th>${n}</th>${a.map(t => `<td>${t}</td>`).join('')}</tr>`).join('')}</table></div>`, 1) : '')
+    + card('我在哪個級距', `<div class="ex-row"><label for="ex-sub">科目</label>${sel('ex-sub', ['總平均', ...EX_S], EX.sub)}${EX.sub || !x.school ? '' : pb('all', '1', '全校', sc) + pb('all', '', '班上', !sc)}</div><p>${exNum(v) ? `${esc(x.name)}段考${EX.sub ? EX_S[q] : '總平均'} <b>${exR(v)}</b> 分，在 <b>${EX_B[bi]}</b> 這一格。` : '這一次沒有成績。'}${sc ? `全校同年級約 ${exSum(H)} 人${bi < 0 ? '' : `，約 ${H[bi]} 人在這一格`}。` : `${bi < 0 ? '' : `班上有 ${H[bi]} 人在這一格。`}${EX.sub ? `班高標 ${cell(x.high[q])}、班平均 ${cell(x.avg[q])}、班低標 ${cell(x.low[q])}。` : `班平均 ${x.avg[5]}。`}`}</p>${exHist(W, H, bi, sc ? '全校各級距人數' : '班上各級距人數')}<p class="muted">${sc ? '全校人數是推算的約略值。' : EX.sub ? '單科只有班上的級距。高標是前半同學的平均，低標是後半同學的平均。' : ''}</p>`, 1)
+    + card('歷次分數總覽', `<div class="ex-t"><table><tr><th></th>${exams.map(t => `<th>${esc(t.name)}</th><th class="m">班平均</th>`).join('')}</tr>${EX_S.map((n, j) => `<tr><th>${n}</th>${exams.map(t => `<td${exNum(t.me?.[j]) ? ` style="${bg(t.me[j])}"` : ''}>${cell(t.me?.[j])}</td><td class="m">${cell(t.avg[j])}</td>`).join('')}</tr>`).join('')}<tr><th>作文</th>${exams.map(t => `<td>${exNum(t.me?.[5]) ? t.me[5] + ' 級分' : '—'}</td><td></td>`).join('')}</tr><tr><th>總平均</th>${exams.map(t => { const a = exAvg(t.me); return `<td><b>${a === null ? '—' : exR(a)}</b></td><td class="m">${cell(t.avg[5])}</td>`; }).join('')}</tr></table></div>${exKey([['未滿 40', 0], ['40–59', 50], ['60–69', 60], ['70–79', 70], ['80–89', 80], ['90 以上', 90]].map(([t, v]) => [bg(v), t]))}`, 1) + '</div>';
+}
+// 每次換頁都重新上鎖；切換分頁、轉手機方向時依新的寬度重畫
+function hydrateExam(){
+  EX = null; EX_RO?.disconnect(); const box = $('#ex'); if (!box) return;
+  exDraw(); let lw = box.clientWidth;
+  EX_RO = new ResizeObserver(() => { const w = box.clientWidth; if (w && w !== lw){ lw = w; if (EX && !$('#ex-pf')?.innerHTML) exDraw(); } }); EX_RO.observe(box);
+}
 async function hydrateCapsules(){
   for (const el of document.querySelectorAll('#view [data-cap]')){
     const v = await openLetter(+el.dataset.cap);
@@ -1976,7 +2082,7 @@ function vPlayer(seat){
   const sets = myPhotoSets(seat), myG = myGames(seat), myMs = milestones().list.filter(m => m.seat === seat);
   const tl = timelineHTML(seat, picks, myLife, myG, myMs, sets);
   const hasNotes = picks.length || sets.length || myG.length;
-  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button>${tl ? '<button type="button" data-jump="pl-tl">時間軸</button>' : ''}${blog.length ? '<button type="button" data-jump="pl-stats">打擊數據</button>' : ''}${plog.length ? '<button type="button" data-jump="pl-pitch">投手數據</button>' : ''}${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button><button type="button" data-jump="pl-ms">里程碑</button>${hasNotes ? `<button type="button" data-jump="pl-notes">${picks.length ? `精選心得 <small>${picks.length}</small>` : '我的身影'}</button>` : ''}${sets.length && picks.length ? `<button type="button" data-jump="pl-me">我出現的活動 <small>${sets.length}</small></button>` : ''}${cheersOf(seat).length ? `<button type="button" data-jump="pl-cheer">加油卡 <small>${cheersOf(seat).length}</small></button>` : ''}<button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button>${capShow() ? '<button type="button" data-jump="pl-cap">給三年後的自己</button>' : ''}</nav>`;
+  const tabs = `<nav class="pl-tabs wrap" aria-label="個人頁目錄"><button type="button" data-jump="all" aria-pressed="true">全部</button>${tl ? '<button type="button" data-jump="pl-tl">時間軸</button>' : ''}${blog.length ? '<button type="button" data-jump="pl-stats">打擊數據</button>' : ''}${plog.length ? '<button type="button" data-jump="pl-pitch">投手數據</button>' : ''}${trophies ? '<button type="button" data-jump="pl-team">球隊戰績</button>' : ''}<button type="button" data-jump="pl-bio">小檔案</button>${D.site.examApi ? '<button type="button" data-jump="pl-exam">段考軌跡</button>' : ''}<button type="button" data-jump="pl-ms">里程碑</button>${hasNotes ? `<button type="button" data-jump="pl-notes">${picks.length ? `精選心得 <small>${picks.length}</small>` : '我的身影'}</button>` : ''}${sets.length && picks.length ? `<button type="button" data-jump="pl-me">我出現的活動 <small>${sets.length}</small></button>` : ''}${cheersOf(seat).length ? `<button type="button" data-jump="pl-cheer">加油卡 <small>${cheersOf(seat).length}</small></button>` : ''}<button type="button" data-jump="pl-life">生活分享${myLife.length ? ` <small>${myLife.length}</small>` : ''}</button>${capShow() ? '<button type="button" data-jump="pl-cap">給三年後的自己</button>' : ''}</nav>`;
   // 沒有打擊或投球紀錄的那一塊整個不顯示，等有數據再出現
   const stats = (!blog.length ? '' : `<section id="pl-stats" class="pl-sec">${secHead('打擊數據')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${cells(blog.filter(l => inSY(l.g.date)))}</div></div>
@@ -2014,7 +2120,7 @@ function vPlayer(seat){
   const nCheer = cheersOf(seat).length;
   const cheerSec = nCheer ? `<section id="pl-cheer" class="pl-sec">${secHead('同學的加油卡', `${nCheer} 張・同學在小日記寫給你的話`)}${cheersHTML(seat)}</section>` : '';
   const capSec = !capShow() ? '' : `<section id="pl-cap" class="pl-sec">${secHead('給三年後的自己', `${fmtD(capOpen())} 畢業那天開封`)}${capsuleHTML(seat)}</section>`;
-  const parts = [stats + msSec, teamSec, tlSec, bio, notes, cheerSec, life, capSec].filter(Boolean);
+  const parts = [stats + msSec, teamSec, tlSec, bio, D.site.examApi ? exSec(seat) : '', notes, cheerSec, life, capSec].filter(Boolean);
   return hero + tabs + parts.map((x, i) => band(i % 2 ? 'alt' : '', x)).join('');
 }
 
@@ -2185,6 +2291,39 @@ $('#view').addEventListener('submit', async e => {
   else { err.hidden = false; inp.value = ''; inp.focus(); }
 });
 
+// 段考軌跡：打開、改密碼、切換
+$('#view').addEventListener('submit', async e => {
+  const f = e.target.closest('.ex-lock,.ex-pf'); if (!f) return;
+  e.preventDefault();
+  const msg = f.querySelector('.ex-msg'), btn = f.querySelector('.btn'), ins = [...f.querySelectorAll('input')], box = $('#ex');
+  if (btn.disabled) return;
+  const pf = f.classList.contains('ex-pf'), a = ins[0].value.trim();
+  if (pf){
+    if (a.length < 8 || !/^[\x21-\x7e]+$/.test(a) || !/[a-z]/i.test(a) || !/\d/.test(a)){ msg.textContent = '至少 8 個字，要有英文和數字，不能有空格或中文。'; return; }
+    if (a !== ins[1].value.trim()){ msg.textContent = '兩次輸入的不一樣。'; return; }
+  }
+  const seat = +box.dataset.seat, me = EX;
+  btn.disabled = true; msg.textContent = pf ? '儲存中…' : '打開中，大約要幾秒…';
+  const r = await exCall(pf ? {seat, pw:me.pw, action:'change', newPw:a} : {seat, pw:a});
+  btn.disabled = false;
+  if (!box.isConnected || (pf && EX !== me)) return;  // 等待時已經換頁或鎖上
+  if (!r.ok){ msg.textContent = r.msg; return; }
+  if (pf){ me.pw = a; $('#ex-pf').innerHTML = '<p class="ex-pf" role="status" style="margin-bottom:14px">密碼改好了，下次請用新密碼。忘記的話可以請老師重設。</p>'; return; }
+  EX = {seat, pw:a, r, e:Math.max(0, r.exams.length - 1), sub:0, cmp:'c', all:true}; exDraw(); $('#ex-e')?.focus({preventScroll:true});
+});
+$('#view').addEventListener('click', e => {
+  const b = e.target.closest('[data-ex]'); if (!b || !EX) return;
+  const k = b.dataset.ex, v = b.dataset.v;
+  if (k === 'out'){ EX = null; exDraw(); return; }
+  if (k === 'pf'){ const p = $('#ex-pf'); p.innerHTML = p.querySelector('form') ? '' : '<form class="ex-pf" style="margin-bottom:14px"><h3>修改段考密碼</h3><p>至少 8 個字，要有英文和數字。不要用生日或電話，也不要和別人共用。</p><div class="ex-f"><input type="password" autocomplete="new-password" autocapitalize="none" aria-label="新密碼" placeholder="新密碼" maxlength="64" required><input type="password" autocomplete="new-password" autocapitalize="none" aria-label="再輸入一次新密碼" placeholder="再輸入一次" maxlength="64" required><button class="btn" type="submit">儲存</button></div><p class="ex-msg" role="status"></p></form>'; p.querySelector('input')?.focus(); return; }
+  if (k === 'all') EX.all = !!v; else EX[k] = v;
+  exDraw(); document.querySelector(`#ex [data-ex="${k}"][data-v="${v}"]`)?.focus({preventScroll:true});
+});
+$('#view').addEventListener('change', e => {
+  if (!EX || !/^ex-(e|sub)$/.test(e.target.id)) return;
+  EX[e.target.id === 'ex-e' ? 'e' : 'sub'] = +e.target.value; const id = e.target.id; exDraw(); $('#' + id)?.focus({preventScroll:true});
+});
+
 // 字放大：存在 localStorage，換頁後也一樣
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-fsz]'); if (!b) return;
@@ -2243,6 +2382,7 @@ function route(){
   hydrateBirthdays();
   hydrateCapsules();
   hydrateCheers();
+  hydrateExam();
   lastHash = h;
 }
 // ---------- photo viewer ----------
