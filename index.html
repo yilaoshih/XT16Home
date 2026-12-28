@@ -458,6 +458,7 @@ html[data-fs="2"]{font-size:130%}
 .ext-go{color:var(--berry)}
 .ext-go .ico{width:20px;height:20px}
 .paper .rel{margin:24px 0 0}
+.letter-body .rel:not(:last-child){margin:0 0 1.2em}
 .act-notes .rel{max-width:760px;margin:0}
 .paper-note{margin:20px 0 4px;padding:12px 16px;border-left:4px solid var(--alert);background:color-mix(in srgb,var(--alert) 6%,transparent);color:var(--alert);font-size:.95rem;line-height:1.8}
 .paper-note p{margin:0 0 .4em}
@@ -1465,11 +1466,14 @@ function extLink(a){
 }
 // article.kind = 'video' 時卡片寫「一起看的影片」、用播放圖示
 // reading：選填，填閱讀文章 id（如 r261211），文末放「搭配的閱讀札記」卡，閱讀頁也會反向連回這封信
+// activity：選填，填活動 id（如 a261228），放該活動的連結卡
 function letterCard(p){
   const ext = extLink(p.article);
   if (ext) return ext;
   const r = p.reading && D.reading.find(x => x.id === p.reading);
-  return r ? relLink(`#read-${esc(r.id)}`, 'book', `搭配的閱讀札記・${md(r.date)}`, esc(r.title)) : '';
+  if (r) return relLink(`#read-${esc(r.id)}`, 'book', `搭配的閱讀札記・${md(r.date)}`, esc(r.title));
+  const a = p.activity && D.activities.find(x => x.id === p.activity);
+  return a ? relLink(`#act-${esc(a.id)}`, 'camera', `活動點滴・${md(a.date)}・照片與影片`, esc(a.title)) : '';
 }
 // body 寫法：一行一段；「* 」開頭是重點條列（全形冒號前面會變粗體小標）；「> 」開頭是引文；「## 」開頭是小標題；「[文章]」放文章連結卡
 function letterBody(p){
