@@ -914,5 +914,90 @@
         "text": "今天公開課，我都有照著平常上課的表現來上，其實就跟一般上課沒兩樣。"
       }
     ]
+  },
+  {
+    "id": "a261228",
+    "date": "2026-12-28",
+    "type": "班級活動",
+    "title": "期末感恩會",
+    "description": "2026 年的最後一週，全班聚在一起辦期末感恩會！中午先用烤雞腿、小魚餅乾和蘋果汽水加菜，接著用 Kahoot 比「班級知識王」，看誰最記得這學期的大小事。前三名是22號蕭、7號沈和6號杜，剛好排在第 16 名的1號朱拿到幸運獎，15號陳禾則獲得札記優良獎，得獎的人還能轉一次幸運禮物轉盤。熱鬧過後，大家靜下來寫信給兩年半後的自己：選一個年度代表字，記下想感謝的人，等 2029 年 6 月畢業前夕再拆開。",
+    "highlights": [],
+    "cover": {
+      "src": "images/a261228/cover.jpg",
+      "thumb": "images/a261228/cover-s.jpg",
+      "alt": "期末感恩會「班級知識王大挑戰」主視覺，球員在球場上圍成一圈搭著肩",
+      "position": "50% 30%"
+    },
+    "photos": [
+      {
+        "src": "images/a261228/01.jpg",
+        "thumb": "images/a261228/01-s.jpg",
+        "caption": "老師推著購物車採買：烤雞腿、蛋糕、小魚餅乾和飲料，都是給大家的"
+      },
+      {
+        "src": "images/a261228/02.jpg",
+        "thumb": "images/a261228/02-s.jpg",
+        "caption": "一袋袋烤雞腿在教室後面排好，等著中午加菜"
+      },
+      {
+        "src": "images/a261228/03.jpg",
+        "thumb": "images/a261228/03-s.jpg",
+        "caption": "烤雞腿、小魚餅乾配蘋果汽水，今天的午餐很豐盛"
+      },
+      {
+        "src": "images/a261228/04.jpg",
+        "thumb": "images/a261228/04-s.jpg",
+        "caption": "烤雞腿拿在手上，先對鏡頭笑一個"
+      },
+      {
+        "src": "images/a261228/05.jpg",
+        "thumb": "images/a261228/05-s.jpg",
+        "caption": "Kahoot「班級知識王大挑戰」的主視覺，考的是全班這學期的回憶"
+      },
+      {
+        "src": "images/a261228/06.jpg",
+        "thumb": "images/a261228/06-s.jpg",
+        "caption": "第 1 名：22 號阿澤，獲頒「班級萬事通・MVP 大腦獎」"
+      },
+      {
+        "src": "images/a261228/07.jpg",
+        "thumb": "images/a261228/07-s.jpg",
+        "caption": "第 2 名：7 號尼克星，獲頒「神隊友雷達・銀牌觀察家獎」"
+      },
+      {
+        "src": "images/a261228/08.jpg",
+        "thumb": "images/a261228/08-s.jpg",
+        "caption": "第 3 名：6 號宏咻，獲頒「穩健上壘・銅牌知識王獎」"
+      },
+      {
+        "src": "images/a261228/09.jpg",
+        "thumb": "images/a261228/09-s.jpg",
+        "caption": "彩蛋獎：1 號緊繃剛好第 16 名，獲頒「天選之子・幸運第 16 名獎」"
+      },
+      {
+        "src": "images/a261228/10.jpg",
+        "thumb": "images/a261228/10-s.jpg",
+        "caption": "札記優良：15 號禾禾恩，獲頒「筆下有光・札記優良獎」"
+      },
+      {
+        "src": "images/a261228/11.jpg",
+        "thumb": "images/a261228/11-s.jpg",
+        "caption": "熱鬧之後靜下來，寫一封信給兩年半後的自己"
+      },
+      {
+        "src": "images/a261228/12.jpg",
+        "thumb": "images/a261228/12-s.jpg",
+        "caption": "低著頭慢慢想，要對畢業時的自己說什麼"
+      }
+    ],
+    "videos": [
+      {
+        "src": "images/a261228/video.mp4",
+        "poster": "images/a261228/video-poster.jpg",
+        "caption": "全班舉起手上的雞腿和飲料，一起向鏡頭打招呼",
+        "duration": "0:04"
+      }
+    ],
+    "albumUrl": ""
   }
 ]
