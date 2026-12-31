@@ -879,6 +879,15 @@ a.ms:hover{box-shadow:0 0 0 2px var(--berry),var(--shadow)}
 .pager a:last-child{justify-content:flex-end}
 .back{margin-bottom:8px}
 .search input,.bulk-row input{height:44px}
+/* 手機主選單：縮小間距和字級，360px 以上六項一次看完 */
+@media (max-width:640px){
+  .nav{gap:0;justify-content:space-between}
+  .nav a{padding-inline:3px;min-height:44px;font-size:clamp(.8rem,3.75vw,.9rem)}
+}
+/* 個人頁目錄放不下時，還有內容的那一邊淡出 */
+.pl-tabs{--fl:44px;--fr:44px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+.pl-tabs.at-start{--fl:0px}
+.pl-tabs.at-end{--fr:0px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <!--/head-->
@@ -2259,6 +2268,7 @@ $('#view').addEventListener('click', e => {
   const secs = [...document.querySelectorAll('#view .pl-sec')];
   secs.forEach(sec => { sec.hidden = want !== 'all' && sec.id !== want; });
   document.querySelectorAll('#view .band').forEach(bd => { const in_ = bd.querySelectorAll('.pl-sec'); if (in_.length) bd.hidden = [...in_].every(x => x.hidden); });
+  nav.scrollLeft = b.offsetLeft - nav.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;  // 選到的分頁移到中間，兩邊的分頁都看得到
   if (nav.getBoundingClientRect().top < 0) nav.scrollIntoView({block:'start'});
 });
 $('#view').addEventListener('click', e => {
@@ -2269,6 +2279,8 @@ $('#view').addEventListener('click', e => {
 });
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); const h = document.querySelector('#view h1, #view h2'); (h || $('#view')).setAttribute('tabindex', '-1'); (h || $('#view')).focus(); });
 const navEl = $('.nav');
+const tabsEdge = () => { const t = document.querySelector('#view .pl-tabs'); if (!t) return; t.classList.toggle('at-start', t.scrollLeft <= 4); t.classList.toggle('at-end', t.scrollLeft + t.clientWidth >= t.scrollWidth - 4); };
+$('#view').addEventListener('scroll', e => { if (e.target.classList?.contains('pl-tabs')) tabsEdge(); }, {passive:true, capture:true}); window.addEventListener('resize', tabsEdge);
 const navEdge = () => { navEl.classList.toggle('at-start', navEl.scrollLeft <= 4); navEl.classList.toggle('at-end', navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 4); };
 navEl.addEventListener('scroll', navEdge, {passive:true}); window.addEventListener('resize', navEdge);
 $('#search-form').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value; if (q.trim()) { goSearch(q); $('#q').blur(); } });
@@ -2378,6 +2390,7 @@ function route(){
   const cur = document.querySelector('.nav a[aria-current="page"]');
   if (cur){ const n = navEl, l = cur.offsetLeft - n.offsetLeft; if (l < n.scrollLeft || l + cur.offsetWidth > n.scrollLeft + n.clientWidth) n.scrollLeft = l - 24; }
   navEdge();
+  tabsEdge();
   // 分頁標題跟著換頁：「閱讀心得｜新泰16班 本壘報」
   const hd = document.querySelector('#view .banner h1, #view .banner h2');
   const pt = h === 'home' ? '' : (pageTitle(h) || (hd ? hd.textContent.replace(/\s+/g, ' ').trim() : ''));
