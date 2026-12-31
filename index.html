@@ -871,6 +871,7 @@ a.ms:hover{box-shadow:0 0 0 2px var(--berry),var(--shadow)}
 .trow.ms-row b{font-weight:900}
 @media (max-width:820px){.ms-wrap{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.ms-list{grid-template-columns:minmax(0,1fr)}}
+.lb{touch-action:pan-y pinch-zoom}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <!--/head-->
@@ -2399,8 +2400,8 @@ function lbShow(){
   $('#lb-count').textContent = `${LB.i + 1} / ${LB.photos.length}`;
   const nx = LB.photos[(LB.i + 1) % LB.photos.length]; if (nx) (new Image()).src = nx.src;
 }
-function lbOpen(photos, i, opener){ LB = {photos, i, opener}; $('#lb').hidden = false; BG.forEach(el => el.inert = true); document.body.style.overflow = 'hidden'; lbShow(); $('#lb-close').focus(); }
-function lbClose(){ if (!LB) return; const o = LB.opener; LB = null; $('#lb').hidden = true; BG.forEach(el => el.inert = false); document.body.style.overflow = ''; o?.focus?.(); }
+function lbOpen(photos, i, opener){ LB = {photos, i, opener}; try { history.pushState({...history.state, lb:1}, ''); LB.pushed = true; } catch (e) {} $('#lb').hidden = false; BG.forEach(el => el.inert = true); document.body.style.overflow = 'hidden'; lbShow(); $('#lb-close').focus(); }
+function lbClose(viaBack){ if (!LB) return; const o = LB.opener, pushed = LB.pushed; LB = null; if (pushed && viaBack !== true && history.state?.lb) history.back(); $('#lb').hidden = true; BG.forEach(el => el.inert = false); document.body.style.overflow = ''; o?.focus?.(); }
 function lbStep(d){ if (LB){ LB.i = (LB.i + d + LB.photos.length) % LB.photos.length; lbShow(); } }
 $('#view').addEventListener('click', e => {
   const b = e.target.closest('.ph'); if (!b) return;
@@ -2423,6 +2424,17 @@ $('#view').addEventListener('click', e => {
   b.replaceWith(v);
   v.play().catch(() => {});
 });
+// 打開照片時多放一筆瀏覽紀錄，按手機的返回鍵就只關閉照片，不會離開活動頁
+window.addEventListener('popstate', () => { if (LB && !history.state?.lb) lbClose(true); });
+// 手指左右滑換照片；兩指放大或已經放大時不換
+let sw = null;
+$('#lb').addEventListener('touchstart', e => { sw = e.touches.length === 1 && (window.visualViewport?.scale || 1) < 1.05 ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; }, {passive:true});
+$('#lb').addEventListener('touchend', e => {
+  if (!sw || e.touches.length) return;
+  const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) lbStep(dx < 0 ? 1 : -1);
+}, {passive:true});
+$('#lb').addEventListener('touchcancel', () => { sw = null; }, {passive:true});
 $('#lb-close').addEventListener('click', lbClose);
 $('#lb-prev').addEventListener('click', () => lbStep(-1));
 $('#lb-next').addEventListener('click', () => lbStep(1));
