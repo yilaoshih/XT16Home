@@ -2121,12 +2121,13 @@ function vPlayer(seat){
       <h3 class="pl-sub">最近三場</h3>${recentTable}
       ${blog.length ? `<h3 class="pl-sub">打擊率走勢</h3>${avgChart(blog)}` : ''}
       ${blog.length ? `<div class="folds" style="margin-top:18px">${fold('每場打擊紀錄', `${blog.length} 場`, () => batTable(blog, gl, '比賽'), false)}</div>` : ''}
+      <p class="pl-foot">打擊率＝安打 ÷ 打數，.300 代表 10 個打數有 3 支安打；OPS＝上壘率＋長打率，越高代表越會上壘、也越有長打。</p>
     </section>`) + (!plog.length ? '' : `<section id="pl-pitch" class="pl-sec pl-pitch">${secHead('投手數據')}
       <div class="pl-boxes"><div class="pl-box"><h3>${syLabel}</h3><div class="pl-cells">${pCells(plog.filter(l => inSY(l.g.date)))}</div></div>
         <div class="pl-box"><h3>國中生涯</h3><div class="pl-cells">${pCells(plog)}</div></div></div>
       <h3 class="pl-sub">最近三場</h3>${pRecentTable}
       ${plog.length ? `<div class="folds" style="margin-top:18px">${fold('每場投球紀錄', `${plog.length} 場`, () => pitTable(plog, gl, '比賽'), false)}</div>` : ''}
-      <p class="pl-foot">防禦率以每場 ${D.site.inningsPerGame} 局計算；WHIP＝（被安打＋四壞）÷ 局數，代表平均每局讓幾位打者上壘。</p>
+      <p class="pl-foot">防禦率＝每 ${D.site.inningsPerGame} 局平均的自責分，越低越好；WHIP＝（被安打＋四壞）÷ 局數，代表平均每局讓幾位打者上壘，也是越低越好。</p>
     </section>`);
   const teamSec = trophies ? `<section id="pl-team" class="pl-sec">${secHead('球隊戰績', '和球隊一起打下的成績')}<ul class="pl-trophies">${trophies}</ul></section>` : '';
   const bio = `<section id="pl-bio" class="pl-sec">${secHead('球員小檔案')}
