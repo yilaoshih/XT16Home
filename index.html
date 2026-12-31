@@ -2270,7 +2270,7 @@ $('#view').addEventListener('input', e => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
     const q = e.target.value.trim();
-    history.replaceState(null, '', '#search=' + encodeURIComponent(q));
+    history.replaceState(history.state, '', '#search=' + encodeURIComponent(q));
     lastHash = location.hash.slice(1);
     $('#results').innerHTML = resultsHTML(q);
     $('#q').value = q;
@@ -2428,8 +2428,30 @@ $('#lb-prev').addEventListener('click', () => lbStep(-1));
 $('#lb-next').addEventListener('click', () => lbStep(1));
 $('#lb').addEventListener('click', e => { if (e.target.id === 'lb') lbClose(); });
 document.addEventListener('keydown', e => { if (!LB) return; if (e.key === 'Tab'){ const f = [...$('#lb').querySelectorAll('button')]; const i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1){ e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } } else if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowRight') lbStep(1); else if (e.key === 'ArrowLeft') lbStep(-1); });
-window.addEventListener('hashchange', () => { lbClose(); route(); });
-load().then(() => { chrome(); route(); }).catch(err => {
+// 按返回回到剛才的位置：每一筆瀏覽紀錄有自己的編號（history.state.k），離開前記下捲動位置、展開的分類和個人頁分頁
+const SEEN_POS = (() => { try { return JSON.parse(sessionStorage.getItem('xt16-pos')) || {}; } catch (e) { return {}; } })();
+let posKey = null;
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+const foldKey = d => d.querySelector('summary')?.textContent;
+function savePos(){
+  if (!posKey) return;
+  SEEN_POS[posKey] = {h:lastHash, y:Math.round(scrollY), open:[...document.querySelectorAll('#view details')].filter(d => d.open).map(foldKey), tab:document.querySelector('#view .pl-tabs [aria-pressed="true"]')?.dataset.jump};
+  const ks = Object.keys(SEEN_POS); if (ks.length > 60) delete SEEN_POS[ks[0]];
+  try { sessionStorage.setItem('xt16-pos', JSON.stringify(SEEN_POS)); } catch (e) {}
+}
+function restorePos(){
+  let k = null; try { k = history.state?.k; } catch (e) {}
+  const p = k && SEEN_POS[k];
+  if (!k){ k = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); try { history.replaceState({...history.state, k}, ''); } catch (e) {} }
+  posKey = k;
+  if (!p || p.h !== lastHash) return;
+  document.querySelectorAll('#view details').forEach(d => { const on = p.open.includes(foldKey(d)); if (d.open !== on) d.open = on; if (on && d.dataset.fold) fillFold(d); });
+  if (p.tab && p.tab !== 'all') document.querySelector(`#view .pl-tabs [data-jump="${CSS.escape(p.tab)}"]`)?.click();
+  window.scrollTo(0, p.y);
+}
+window.addEventListener('pagehide', savePos);
+window.addEventListener('hashchange', () => { savePos(); lbClose(); route(); restorePos(); });
+load().then(() => { chrome(); route(); restorePos(); }).catch(err => {
   $('#view').innerHTML = band('', `<div class="empty"><p>資料載入失敗：${esc(err.message)}</p><p class="muted" style="margin-top:6px">請確認 data 資料夾裡的檔案都在，而且格式正確。</p></div>`);
 });
 })();
