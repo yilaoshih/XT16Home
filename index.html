@@ -894,6 +894,9 @@ a.ms:hover{box-shadow:0 0 0 2px var(--berry),var(--shadow)}
 .hop::after{content:"↓";color:var(--btn)}
 .hop:hover{border-color:var(--btn)}
 .hop-to{scroll-margin-top:110px}
+.load-err h2{margin:0 0 6px;font-size:1.3rem;color:var(--head)}
+.load-err .btn{margin-top:18px}
+.load-err .load-why{margin-top:16px;font-size:.85rem}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <!--/head-->
@@ -1144,6 +1147,12 @@ const plLabel = seat => nameTag(seat);
 const lineName = l => l.seat ? `<a href="#s-${pad2(l.seat)}" aria-label="${+l.seat} 號的個人頁">${plLabel(l.seat)}</a>` : `<span class="other">${esc(l.name || '隊友')}</span>`;
 const DEC = {W:'勝投', L:'敗投', S:'救援'};
 
+// 資料載入失敗：網路問題（fetch 的 TypeError）和資料檔問題分開說明；給老師看的細節收在下面
+function loadError(err){
+  const net = err instanceof TypeError || navigator.onLine === false;
+  $('#view').innerHTML = band('', `<div class="empty load-err" role="alert"><h2>${net ? '網路不穩，內容還沒載入' : '網站資料暫時有問題'}</h2><p>${net ? '請確認手機或電腦有連上網路，再試一次。' : '請稍後再試。如果一直這樣，麻煩告訴老師。'}</p><button class="btn" type="button" id="reload">重新載入</button>${net ? '' : `<p class="muted load-why">給老師的資訊：${esc(err.message)}。請檢查 data 資料夾裡的檔案和格式。</p>`}</div>`);
+  $('#reload').addEventListener('click', () => location.reload());
+}
 async function load(){
   const names = ['site','students','reading','activities','baseball','parents'];
   // 生活分享（選填檔，沒有也不影響其他頁）
@@ -2500,9 +2509,7 @@ function restorePos(){
 }
 window.addEventListener('pagehide', savePos);
 window.addEventListener('hashchange', () => { savePos(); lbClose(); route(); restorePos(); });
-load().then(() => { chrome(); route(); restorePos(); }).catch(err => {
-  $('#view').innerHTML = band('', `<div class="empty"><p>資料載入失敗：${esc(err.message)}</p><p class="muted" style="margin-top:6px">請確認 data 資料夾裡的檔案都在，而且格式正確。</p></div>`);
-});
+load().then(() => { chrome(); route(); restorePos(); }, loadError).catch(err => loadError(new Error(err.message)));
 })();
 </script>
 
