@@ -888,6 +888,12 @@ a.ms:hover{box-shadow:0 0 0 2px var(--berry),var(--shadow)}
 .pl-tabs{--fl:44px;--fr:44px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
 .pl-tabs.at-start{--fl:0px}
 .pl-tabs.at-end{--fr:0px}
+/* 文章開頭的捷徑 */
+.hops{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.hop{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border:1.5px solid var(--rule);border-radius:999px;background:var(--card);color:var(--head);font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.hop::after{content:"↓";color:var(--btn)}
+.hop:hover{border-color:var(--btn)}
+.hop-to{scroll-margin-top:110px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <!--/head-->
@@ -1437,6 +1443,8 @@ function drawsHTML(list, key, withLink){
 function relLink(href, ico, label, title){
   return `<a class="ext rel" href="${href}"><span class="ext-ico">${icon(ico)}</span><span><small>${label}</small><b>${title}</b></span><span class="ext-go">${icon('go')}</span></a>`;
 }
+// 文章開頭的捷徑：hops([[按鈕文字, 要跳到的區塊], …])
+const hops = list => { const l = list.filter(Boolean); return l.length ? `<div class="hops">${l.map(([t, to]) => `<button type="button" class="hop" data-hop="${to}">${t}</button>`).join('')}</div>` : ''; };
 function vReading(id, focus){
   const B = banner('page', '閱讀心得', '聯絡簿上每週的閱讀文章，和老師精選的同學心得。');
   if (!D.reading.length) return B + band('', '<div class="empty"><p>還沒有閱讀文章。</p></div>');
@@ -1455,6 +1463,7 @@ function vReading(id, focus){
       <div class="paper-meta"><p class="kicker">${isLatest ? '最新一篇・' : ''}${fmtD(r.date)}（${wd(r.date)}）</p>${r.theme ? `<span class="chip">${esc(r.theme)}</span>` : ''}${fszBtn()}</div>
       <h2 class="paper-title">${esc(r.title)}</h2>
       ${src || link ? `<p class="paper-src">${src}${link ? `${src ? '　' : ''}<a href="${esc(link)}" target="_blank" rel="noopener">原文連結</a>` : ''}</p>` : ''}
+      ${hops([refl.length && [`看精選心得 ${refl.length} 篇`, 'picks'], D.reading.length > 1 && ['更多文章', 'more']])}
       ${r.cover && r.cover.src ? `<figure class="paper-fig"><img src="${esc(r.cover.src)}"${r.cover.thumb ? ` srcset="${esc(r.cover.thumb)} 640w, ${esc(r.cover.src)} 1376w" sizes="(max-width: 720px) 100vw, 760px"` : ''} alt="${esc(r.cover.alt || r.title)}" style="object-position:${esc(r.cover.position || '50% 50%')}"></figure>` : ''}
       <div class="prose">${paras(r.content || r.summary).map(p => `<p>${esc(p)}</p>`).join('')}</div>
       ${r.note ? `<aside class="paper-note"><p class="paper-note-h">補充說明</p>${paras(r.note).map(t => `<p>${esc(t)}</p>`).join('')}</aside>` : ''}
@@ -1464,14 +1473,14 @@ function vReading(id, focus){
       ${task ? `<section class="task"><h3>${esc(task.title || '寫作任務')}</h3>${task.topic ? `<p class="task-label">札記主題</p><p class="topic">『${esc(task.topic)}』</p>` : ''}${task.text ? `<p>${esc(task.text)}</p>` : ''}${task.hint ? `<p class="task-hint">${esc(task.hint)}</p>` : ''}</section>` : ''}
     </article>
     ${draws.length ? `<section class="picks" id="draws"><div class="picks-head"><h3>聯絡簿手繪</h3><span class="muted">${draws.length} 張</span></div>${drawsHTML(draws, 'r-' + r.id)}</section>` : ''}
-    <section class="picks"><div class="picks-head"><h3>精選心得</h3>${refl.length ? `<span class="muted">老師選出 ${refl.length} 篇</span>` : ''}</div>
+    <section class="picks"><div class="picks-head hop-to" id="picks"><h3>精選心得</h3>${refl.length ? `<span class="muted">老師選出 ${refl.length} 篇</span>` : ''}</div>
       ${refl.length ? `<div class="notes">${refl.map(x => noteHTML(x, focus)).join('')}</div>` : '<div class="empty"><p>老師選出優秀的心得後，會放在這裡。</p></div>'}
     </section>`;
   const allOthers = D.reading.filter(x => x !== r), others = byTF(allOthers);
   const folds = groupBy(others, x => x.theme).map(([theme, list]) => fold(esc(theme), `${list.length} 篇`, () => `<div class="rows">${list.map(x =>
     `<a class="row" href="#read-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${esc(x.summary || '')}</span></span><span class="row-side">${(x.reflections || []).length ? `心得 ${x.reflections.length} 篇` : '心得整理中'}</span></a>`).join('')}</div>`)).join('');
   return B + band('', article, 'narrow')
-    + (allOthers.length ? band('alt', secHead('更多文章', '依主題分類，點開主題就能看到文章') + termChips() + (others.length ? `<div class="folds">${folds}</div>` : tfEmpty('其他文章')), 'narrow') : '');
+    + (allOthers.length ? band('alt', '<div class="hop-to" id="more"></div>' + secHead('更多文章', '依主題分類，點開主題就能看到文章') + termChips() + (others.length ? `<div class="folds">${folds}</div>` : tfEmpty('其他文章')), 'narrow') : '');
 }
 
 // ---------- 親職文章 ----------
@@ -1522,6 +1531,7 @@ function vParents(id){
     <article class="paper t-plum">
       <div class="paper-meta"><p class="kicker">${isLatest ? '最新一篇・' : ''}${fmtD(p.date)}（${wd(p.date)}）</p>${p.series ? `<span class="chip">${esc(p.series)}</span>` : ''}${fszBtn()}</div>
       <h2 class="paper-title">${esc(p.title)}</h2>
+      ${hops([D.parents.length > 1 && ['更多分享', 'more']])}
       <div class="prose letter-body">${letterBody(p)}</div>
       <p class="letter-sign">— ${esc(D.site.teacherSign || '導師')}</p>
     </article>`;
@@ -1529,7 +1539,7 @@ function vParents(id){
   const folds = groupBy(others, x => x.series).map(([s, list]) => fold(esc(s), `${list.length} 篇`, () => `<div class="rows">${list.map(x =>
     `<a class="row" href="#letter-${esc(x.id)}"><span class="row-main"><small>${fmtD(x.date)}</small><b>${esc(x.title)}</b><span class="clamp">${esc(x.summary || '')}</span></span><span class="row-side">${x.article ? (x.article.kind === 'video' ? '附影片連結' : '附文章連結') : x.reading ? '附閱讀札記' : ''}</span></a>`).join('')}</div>`)).join('');
   return B + band('', art, 'narrow')
-    + (allOthers.length ? band('alt', secHead('更多分享', '依系列分類，點開就能看到每一封信') + termChips() + (others.length ? `<div class="folds">${folds}</div>` : tfEmpty('其他分享')), 'narrow') : '');
+    + (allOthers.length ? band('alt', '<div class="hop-to" id="more"></div>' + secHead('更多分享', '依系列分類，點開就能看到每一封信') + termChips() + (others.length ? `<div class="folds">${folds}</div>` : tfEmpty('其他分享')), 'narrow') : '');
 }
 
 // ---------- 活動點滴 ----------
@@ -2259,6 +2269,12 @@ function goSearch(q){
 $('#view').addEventListener('click', e => {
   const b = e.target.closest('[data-jump-to]'); if (!b) return;
   document.querySelector(`#view .pl-tabs [data-jump="${CSS.escape(b.dataset.jumpTo)}"]`)?.click();
+});
+// 文章開頭的捷徑：捲到那一區，焦點也移過去
+$('#view').addEventListener('click', e => {
+  const b = e.target.closest('[data-hop]'); if (!b) return;
+  const t = document.getElementById(b.dataset.hop); if (!t) return;
+  t.scrollIntoView({block:'start'}); t.setAttribute('tabindex', '-1'); t.focus({preventScroll:true});
 });
 // 球員個人頁的分頁：點了只顯示那一區（不靠捲動，嵌在別的頁面裡、手機上也一定有反應）；「全部」恢復整頁
 $('#view').addEventListener('click', e => {
